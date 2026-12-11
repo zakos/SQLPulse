@@ -3,4 +3,5 @@
     <string name="connection_delete_title">Delete this connection?</string>
     <string name="connection_delete_body">%1$s goes with its saved passwords, its pinned host key and its query history. This cannot be undone.</string>
     <string name="connection_delete_body_file">%1$s goes with the app\'s copy of the file and its query history. The original file is not touched. This cannot be undone.</string>
+    <string name="keybar_show">Show %1$s on the bar</string>
 </resources>

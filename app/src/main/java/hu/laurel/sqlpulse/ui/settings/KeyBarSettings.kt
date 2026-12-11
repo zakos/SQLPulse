@@ -34,6 +34,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -192,10 +194,15 @@ private fun KeyRow(
             IconButton(onClick = { onMove(1) }, enabled = canMoveDown) {
                 Icon(Icons.Default.KeyboardArrowDown, contentDescription = stringResource(R.string.keybar_move_down, name))
             }
+            // Named after its key: otherwise a screen reader announces a row of identical switches.
+            val showLabel = stringResource(R.string.keybar_show, name)
             Switch(
                 checked = shown,
                 onCheckedChange = onShown,
-                modifier = Modifier.padding(end = Spacing.s).size(width = 52.dp, height = 32.dp),
+                modifier = Modifier
+                    .padding(end = Spacing.s)
+                    .size(width = 52.dp, height = 32.dp)
+                    .semantics { contentDescription = showLabel },
             )
         }
         HorizontalDivider(color = semantic.hairline)
