@@ -125,6 +125,29 @@ val unpackSqliteNatives = tasks.register<UnpackSqliteNatives>("unpackSqliteNativ
     outputDir.set(layout.buildDirectory.dir("generated/sqliteJniLibs"))
 }
 
+/**
+ * The Android framework jar Robolectric runs the JVM tests against. Robolectric would otherwise
+ * download it itself on the first test, from Maven Central, outside Gradle's cache and outside any
+ * repository configuration; resolved here, it is cached and mirrored like every other dependency,
+ * and the tests run offline.
+ */
+val robolectricAndroidAll: Configuration = configurations.create("robolectricAndroidAll") {
+    isCanBeConsumed = false
+    isTransitive = false
+}
+
+/** Points Robolectric at [robolectricAndroidAll]; the jar is an input, its absolute path is not. */
+abstract class RobolectricOfflineJars : CommandLineArgumentProvider {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val jars: ConfigurableFileCollection
+
+    override fun asArguments(): List<String> = listOf(
+        "-Drobolectric.offline=true",
+        "-Drobolectric.dependency.dir=${jars.singleFile.parentFile.absolutePath}",
+    )
+}
+
 androidComponents {
     onVariants { variant ->
         variant.sources.jniLibs?.addGeneratedSourceDirectory(unpackSqliteNatives, UnpackSqliteNatives::outputDir)
@@ -230,6 +253,13 @@ android {
         arg("room.schemaLocation", "$projectDir/schemas")
     }
 
+    testOptions {
+        unitTests {
+            // Robolectric tests read the app's strings and its merged manifest (the FileProvider).
+            isIncludeAndroidResources = true
+        }
+    }
+
     lint {
         // Lint reads the app's own sources in full. The test sources are left out: with
         // Paparazzi's layoutlib on the test classpath, lint's Kotlin analysis crashes on them,
@@ -312,6 +342,12 @@ dependencies {
     // A real SQLite engine on the JVM, so the schema migrations can be executed in the ordinary
     // check run rather than only on a device. See MigrationSqlTest.
     testImplementation(libs.sqlite.jdbc)
+    // A real Context, Room and resources on the JVM for the repositories and DAOs.
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    robolectricAndroidAll(libs.robolectric.android.all)
+    // An SSH server in the test JVM for the tunnel, the host-key pinning and the auth methods.
+    testImplementation(libs.sshd.core)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     // Compose UI tests run on a device (instrumentation.yml), never in the ordinary check run.
@@ -331,6 +367,9 @@ dependencies {
 // those have nothing to do with each other. CI is the only place these tests ever run, so the
 // message and its causes have to be in the log or they are lost.
 tasks.withType<Test>().configureEach {
+    jvmArgumentProviders.add(
+        objects.newInstance<RobolectricOfflineJars>().apply { jars.from(robolectricAndroidAll) },
+    )
     testLogging {
         events("failed", "skipped")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
