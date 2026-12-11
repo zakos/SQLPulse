@@ -76,12 +76,17 @@ data/
   diagnostics/ DiagnosticsReport (titokmentes hibajelentés)
   settings/    SettingsRepository
 ui/            Compose képernyők; navigáció: ui/SqlPulseApp.kt
-  connections/ lista + szerkesztő      keys/     kulcstár
-  query/       SQL szerkesztő, fülek, kiegészítés, billentyűparancsok (legnagyobb fájlok)
-  grid/        eredménytábla, szűrő, szerkesztő dialógusok, lapok
-  schema/      sémaböngésző + tábla részletek   map/  séma-térkép
-  server/      futó lekérdezések, KILL          pulse/ élő metrikák
-  schemadiff/  séma-összehasonlítás            search/ keresés az adatbázisban
+  connections/ lista (+ConnectionCard, ConnectionDialogs) + szerkesztő (ConnectionEditorSections,
+               ConnectionSshSection, ConnectionFileSection, TlsSection)      keys/  kulcstár
+  query/       SQL szerkesztő: QueryEditorScreen (váz) + ScreenState (billentyűk), EditorPane,
+               OutputPane, Dialogs, TabBar, SqlEditorField; ViewModel → QueryEditorStore-on
+               osztozó segédek: QueryRunner, QuerySuggestions, QueryExports, QuerySnapshots,
+               QueryDraftKeeper; állapot: QueryEditorState
+  grid/        eredménytábla, szűrő, szerkesztő dialógusok, lapok (Sheets, LinkWalkSheet, ColumnStatsSheet)
+  schema/      sémaböngésző (+SchemaBrowserRows, SchemaCacheMarker) + tábla (TableDetailScreen/Tabs/
+               Overlays, TableStructureRows; ViewModel + TableRowWalk, TableDetailState)   map/ séma-térkép
+  server/      futó lekérdezések, KILL (+ServerDialogs, ServerProcessCards, ServerLabels)   pulse/ metrikák
+  schemadiff/  séma-összehasonlítás (+SchemaDiffSides, SchemaDiffResults)   search/ keresés az adatbázisban
   storage/     Tárhely (méretek, indexek)      writelog/ írási napló
   alerts/      riasztás-szabályok lapja (Pulzus fejléc harang)
   handoff/     EditorHandoff/TableFilterHandoff (SQL → szerkesztő új fül, szűrő → tábla; egyszer fogyasztva)
@@ -163,6 +168,8 @@ CONNECTIONS → EDITOR, KEYS, SERVER, PULSE, BACKUP, MAP, SETTINGS → WRITE_LOG
   mert a Paparazzi az igazi Dialog-ablakot nem kapja el.
 - Közös komponensek (`ui/components/Components.kt`): `StepIndicator` (összekötött, pipás lépések),
   `ColorRail` (teljes magasság, `IntrinsicSize.Min` sor kell hozzá), `InfoBadge`, `SectionCaption`.
+  Továbbá: `BackButton` (minden fejléc vissza-gombja), `PasswordField` (az egyetlen maszkolt mező),
+  SQL-színezés: `ui/query/SqlSyntax.kt` → `rememberSqlHighlighting().annotate(sql)`.
 - Új szövegek: `res/values*/strings_design.xml` (angol + magyar).
 - Ikon: `drawable/ic_launcher_{background,foreground,monochrome}.xml`, `ic_stat_pulse.xml`.
 - Helyi build: ebben a környezetben VAN Android SDK (`/opt/android-sdk`). A Maven Central 429-cel
@@ -174,6 +181,8 @@ CONNECTIONS → EDITOR, KEYS, SERVER, PULSE, BACKUP, MAP, SETTINGS → WRITE_LOG
   eszköz: 390×844 dp @2× (`DesignPhone`), magyar locale. Minden képernyőnek van `…Content(…, viewModel: XController)`
   változata; a ViewModel implementálja az interfészt, a teszt hamis controllerrel rajzol.
   A lint a tesztforrásokat kihagyja (`ignoreTestSources`), mert a Paparazzi layoutlibje mellett összeomlik rajtuk.
+  Figyelem: a sima `testDebugUnitTest` csak rajzol, NEM hasonlít; összevetés: `cleanTestDebugUnitTest
+  verifyPaparazziDebug`. A layoutlib (API 37) nem tudja kirajzolni az `OutlinedSecureTextField`-et.
 - **APK helyben** (a debug APK ~94 MB, a fájlküldés korlátja 30 MB): `assembleRelease` (R8, aláíratlan)
   → `zip -d … 'lib/x86/*' 'lib/x86_64/*'` → `zipalign -p 4` → `apksigner sign` egy scratchpadban
   generált próbakulccsal → ~20 MB. A próbakulcs nem a CI kulcsa, ezért ez az APK nem frissít
@@ -333,10 +342,10 @@ A `docs/roadmap.md` „Ami ezután jön” szakasza alapján:
       pillanatfelvétel-sor nem írja ki, melyik kapcsolatról való; az időbélyeg a JVM locale-t követi.
 - [ ] **Éles próba minden képernyőn** — eddig csak a kapcsolat, a legacy driver ág és az SSH ág
       van valódi szerveren kipróbálva.
-- [x] **Új ikon beépítése** — adaptív ikon (`mipmap-anydpi-v26`), monochrome réteg, értesítés ikon.
+- [x] **Új ikon beépítése** — adaptív ikon (`mipmap-anydpi`), monochrome réteg, értesítés ikon.
 - [x] Látványterv beépítése (ld. lent).
 - [x] Terv és kód maradék eltérései (kiegészítés, CSV párosítás, teljes export, dialógusok).
       Marad: a táblagépes nézet a meglévő kéthasábos elrendezés.
 - [ ] Készüléken megnézni: betűk, ikon a különböző launcherekben, világos téma kontrasztja.
-- [ ] (Megfigyelés) `ui/query/QueryEditorScreen.kt` (~1500 sor) és `QueryEditorViewModel.kt`
-      (~1200 sor) nagyok — esetleges szétbontás jelölt, ha hozzányúlunk.
+- [x] (Megfigyelés) A nagy UI-fájlok (QueryEditorScreen/ViewModel, ConnectionEditor, TableDetail,
+      ConnectionList, SchemaBrowser, SchemaDiff, Sheets, Server) szétbontva (2026-12).
