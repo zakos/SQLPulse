@@ -140,7 +140,12 @@ class PulseViewModel @Inject constructor(
             return
         }
         // A restart resets every counter, so the lines so far describe a server that is gone.
-        if (ServerMetrics.restarted(before, current)) reset(keepConnected = true)
+        if (ServerMetrics.restarted(before, current)) {
+            reset(keepConnected = true)
+            // reset() forgets the previous sample, but this one is already the restarted server's
+            // first reading: without it the next interval would have nothing to compare against.
+            previous = current
+        }
         record(before, current)
     }
 
