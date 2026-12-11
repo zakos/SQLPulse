@@ -91,6 +91,17 @@ class FullExportTest {
     }
 
     @Test
+    fun `never for a text that holds a second statement behind the read`() {
+        val full = shown(500, limitAdded = true)
+        for (dialect in listOf(MySqlDialect, PostgresDialect, SqlServerDialect, SqliteDialect)) {
+            assertFalse(FullExport.canOffer("SELECT * FROM t; DELETE FROM t", dialect, full, 500))
+            assertFalse(FullExport.canOffer("SELECT * FROM t; SELECT * FROM u", dialect, full, 500))
+            assertTrue(FullExport.canOffer("SELECT * FROM t;", dialect, full, 500))
+            assertTrue(FullExport.canOffer("SELECT ';' AS c FROM t; -- done", dialect, full, 500))
+        }
+    }
+
+    @Test
     fun `the word into inside a string or a comment does not stop the offer`() {
         val full = shown(500, limitAdded = true)
         assertTrue(FullExport.canOffer("SELECT * FROM t WHERE note = 'look into it'", MySqlDialect, full, 500))
