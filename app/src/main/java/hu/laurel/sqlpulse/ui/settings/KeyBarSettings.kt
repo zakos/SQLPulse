@@ -86,7 +86,7 @@ class KeyBarViewModel @Inject constructor(
     }
 
     private fun change(block: (KeyBarConfig) -> KeyBarConfig) {
-        viewModelScope.launch { prefs.setKeyBar(block(config.value)) }
+        viewModelScope.launch { prefs.updateKeyBar(block) }
     }
 }
 
