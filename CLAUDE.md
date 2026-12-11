@@ -23,7 +23,7 @@ közvetlenül megy, lehet sima vagy TLS-es. Motor-réteg: `data/sql/dialect/` (`
 
 | Réteg | Eszköz (verziók: `gradle/libs.versions.toml`) |
 | --- | --- |
-| Build | Gradle 9.9, AGP 9.5 (beépített Kotlin) + Kotlin 2.3, KSP2, compileSdk 37.1, targetSdk 36, minSdk 28, JDK 17+ |
+| Build | Gradle 9.9, AGP 9.5 (beépített Kotlin) + Kotlin 2.3, KSP2, compileSdk 37.1, targetSdk 36, minSdk 28, JDK 21 (a Paparazzi 2 plugin miatt; a bájtkód Java 17) |
 | UI | Jetpack Compose (BOM 2026.12.00, Compose 1.13), **Material3 1.5.0 Expressive**, Navigation Compose 2.10 |
 | DI | Hilt 2.61 (`hiltViewModel` a `hilt-lifecycle-viewmodel-compose`-ból) |
 | Helyi adatbázis | Room 2.8.5 + SQLCipher 4.21.0 (titkosított), séma verzió **12** |
