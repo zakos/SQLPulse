@@ -2,7 +2,6 @@ package hu.laurel.sqlpulse.ui.grid
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.horizontalScroll
@@ -208,6 +207,7 @@ fun ResultGrid(
                             onClick = {
                                 onCellClick(CellSelection(rowIndex, column, row.first()))
                             },
+                            onLongClick = { onRowLongPress(rowIndex) },
                         )
                     }
                     Row(modifier = Modifier.horizontalScroll(horizontal)) {
@@ -220,7 +220,14 @@ fun ResultGrid(
                                 modifier = Modifier
                                     .width(widthOf(index))
                                     .outlierMark(rowIndex in outlierRows[index].orEmpty())
-                                    .clickable { onCellClick(CellSelection(rowIndex, column, cell)) }
+                                    // The cells cover the row, and a cell's tap takes the press
+                                    // from the row under it: each cell passes a long press on to
+                                    // the row, or the row sheet could only be reached past the
+                                    // last column.
+                                    .combinedClickable(
+                                        onClick = { onCellClick(CellSelection(rowIndex, column, cell)) },
+                                        onLongClick = { onRowLongPress(rowIndex) },
+                                    )
                                     .padding(horizontal = Spacing.s, vertical = Spacing.xs),
                             )
                         }
@@ -387,7 +394,14 @@ private fun HeaderCell(
 }
 
 @Composable
-private fun StickyCell(column: ColumnMeta, value: CellValue, width: Dp, outlier: Boolean = false, onClick: () -> Unit) {
+private fun StickyCell(
+    column: ColumnMeta,
+    value: CellValue,
+    width: Dp,
+    outlier: Boolean = false,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+) {
     val semantic = LocalSemanticColors.current
     Box(
         modifier = Modifier
@@ -411,7 +425,7 @@ private fun StickyCell(column: ColumnMeta, value: CellValue, width: Dp, outlier:
                     size = Size(6.dp.toPx(), size.height),
                 )
             }
-            .clickable(onClick = onClick)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = Spacing.s, vertical = Spacing.xs),
         contentAlignment = Alignment.CenterStart,
     ) {
