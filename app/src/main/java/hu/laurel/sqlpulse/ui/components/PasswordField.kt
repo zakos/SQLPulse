@@ -1,3 +1,7 @@
+// The import of the deprecated mask is itself a warning, so the suppression covers the file; the
+// file holds this one field and nothing else.
+@file:Suppress("DEPRECATION")
+
 package hu.laurel.sqlpulse.ui.components
 
 import androidx.compose.foundation.text.KeyboardOptions
@@ -19,7 +23,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
  * password on it would stop drawing in the tests. Keeping the deprecated mask here, and only here,
  * leaves the move to a single file once the renderer catches up.
  */
-@Suppress("DEPRECATION")
 @Composable
 fun PasswordField(
     value: String,
