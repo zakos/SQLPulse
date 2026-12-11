@@ -366,6 +366,24 @@ dependencies {
 // line 45" could be a refused login, a missing grant or a protocol the driver will not speak, and
 // those have nothing to do with each other. CI is the only place these tests ever run, so the
 // message and its causes have to be in the log or they are lost.
+// Robolectric's native SQLite and Paparazzi's layoutlib cannot share a test JVM (each brings its own
+// libandroid_runtime), so the few tests that need the native SQLite run in a task of their own.
+// testDebugUnitTest depends on it, so CI and recordPaparazziDebug still run them.
+val nativeSqliteCategory = "hu.laurel.sqlpulse.testing.NativeSqlite"
+val nativeSqliteUnitTest = tasks.register<Test>("testDebugNativeSqliteUnitTest") {
+    description = "Runs the Robolectric tests that need the native SQLite, apart from Paparazzi."
+    group = "verification"
+    val unitTest = tasks.named<Test>("testDebugUnitTest").get()
+    testClassesDirs = unitTest.testClassesDirs
+    classpath = unitTest.classpath
+    javaLauncher.set(unitTest.javaLauncher)
+    useJUnit { includeCategories(nativeSqliteCategory) }
+}
+tasks.matching { it.name == "testDebugUnitTest" }.configureEach {
+    (this as Test).useJUnit { excludeCategories(nativeSqliteCategory) }
+    dependsOn(nativeSqliteUnitTest)
+}
+
 tasks.withType<Test>().configureEach {
     jvmArgumentProviders.add(
         objects.newInstance<RobolectricOfflineJars>().apply { jars.from(robolectricAndroidAll) },

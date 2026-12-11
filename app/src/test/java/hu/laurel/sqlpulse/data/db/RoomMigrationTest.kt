@@ -4,6 +4,7 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import hu.laurel.sqlpulse.testing.NativeSqlite
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -11,8 +12,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
+import org.junit.experimental.categories.Category
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.SQLiteMode
 
 /**
  * A version 1 database upgraded by Room itself, through [Migrations.ALL], to the current version.
@@ -22,8 +25,13 @@ import org.robolectric.RobolectricTestRunner
  * column (type, nullability, primary key, default value, foreign keys, indices). A mismatch there
  * is a crash on the first start after an update, on every phone that had the old version, so
  * this opens the database the way the app does and lets Room's own validation judge it.
+ *
+ * On the native SQLite: the migrations use `ALTER TABLE … RENAME COLUMN` (SQLCipher's SQLite has
+ * it), which the legacy engine the other Robolectric tests use is too old to parse.
  */
 @RunWith(RobolectricTestRunner::class)
+@SQLiteMode(SQLiteMode.Mode.NATIVE)
+@Category(NativeSqlite::class)
 class RoomMigrationTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
