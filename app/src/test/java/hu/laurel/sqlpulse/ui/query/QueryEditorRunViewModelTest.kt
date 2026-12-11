@@ -219,7 +219,10 @@ class QueryEditorRunViewModelTest : QueryEditorFixture() {
         awaitUntil { ui(vm).inTransaction }
         runSql(vm, "INSERT INTO tag(label) VALUES ('green')")
         vm.confirmWrite()
-        awaitUntil { ui(vm).updateCount == 1 }
+        // Not updateCount: it still reads 1 from the rolled-back insert until this run starts, so
+        // waiting on it let the commit below overtake the write. The second log entry is written
+        // only once this insert has run.
+        awaitUntil { writeLog().size == 2 }
         // Turning the switch off commits.
         vm.setTransaction(false)
         awaitUntil { !ui(vm).inTransaction }

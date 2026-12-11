@@ -114,7 +114,7 @@ CONNECTIONS → EDITOR, KEYS, SERVER, PULSE, BACKUP, MAP, SETTINGS → WRITE_LOG
 
 ## Tesztek és CI
 
-- Unit tesztek: `app/src/test/...` — `./gradlew testDebugUnitTest` (~2170 teszt). Rétegek:
+- Unit tesztek: `app/src/test/...` — `./gradlew testDebugUnitTest` (2325 teszt). Rétegek:
   adat/SSH (Robolectric: Room DAO-k, DataStore; beágyazott SSH-szerver: `testing/EmbeddedSshServer`),
   ViewModel-tesztek (`ui/<funkció>/…ViewModelTest`, valódi SQLite-fájl munkamenettel:
   `testing/LiveSqlite.kt`, `testing/ViewModels.kt`), kattintásos képernyőtesztek (`ui/flows/`,
@@ -315,7 +315,7 @@ CONNECTIONS → EDITOR, KEYS, SERVER, PULSE, BACKUP, MAP, SETTINGS → WRITE_LOG
   futtatógomb, Medium FAB, szegmentált Beállítások, expresszív menük, fejléc-alcím, prediktív vissza.
   Mellékesen javítva: a nyitott tranzakció sávjában a szöveg betűnként tördelt. Részletek: „Látványterv
   a kódban”.
-- 2026-12-11: „Minden funkció tesztelése” (4 subagent): 1728 → ~2170 teszt; integrációs csomag zöld
+- 2026-12-11: „Minden funkció tesztelése” (4 subagent): 1728 → 2325 teszt; integrációs csomag zöld
   MySQL 8.0.46 (+replika), MariaDB 10.11, PG 16 (TLS, pg_stat_statements), SQL Server 2022 (TLS) és
   SQLite ellen. Talált és javított hibák: **több utasításos szöveg (`SELECT 1; DROP …`) átjutott a
   csak-olvasás/éles írászár/írási napló őrön** (PG és MSSQL le is futtatta) → `QueryExecutor` egyszerre
