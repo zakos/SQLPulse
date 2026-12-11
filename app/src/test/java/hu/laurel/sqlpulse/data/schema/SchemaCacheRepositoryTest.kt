@@ -158,6 +158,52 @@ class SchemaCacheRepositoryTest {
     }
 
     @Test
+    fun `a structure read before the table list is linked to its table and survives the list arriving`() = runBlocking {
+        online()
+        coEvery { schema.tables("app", any()) } returns listOf(table("orders"), table("users"))
+        coEvery { schema.structure("app", "orders", any()) } returns ordersStructure
+        // The table is opened before its database's table list was ever captured.
+        repository.structure(connectionId, "app", "orders")
+        val captured = db.schemaCache().structureCapturedAt(connectionId, "app", "orders")
+        assertNotNull("the capture is dated on its table", captured)
+
+        Thread.sleep(5)
+        repository.structure(connectionId, "app", "orders")
+        assertEquals("a fresh capture is not rewritten on every open", captured, db.schemaCache().structureCapturedAt(connectionId, "app", "orders"))
+
+        offline()
+        val offline = repository.structure(connectionId, "app", "orders") as SchemaView.Cached
+        assertEquals(ordersStructure.columns, offline.value.columns)
+        assertEquals("no list was captured, so none is made up", SchemaView.Absent, repository.tables(connectionId, "app"))
+
+        online()
+        repository.tables(connectionId, "app")
+        assertEquals(captured, db.schemaCache().structureCapturedAt(connectionId, "app", "orders"))
+        offline()
+        assertEquals(listOf("orders", "users"), (repository.tables(connectionId, "app") as SchemaView.Cached).value.map { it.name })
+        assertTrue(repository.structure(connectionId, "app", "orders") is SchemaView.Cached)
+    }
+
+    @Test
+    fun `a table opened after the list was captured shows in the list offline, dated by the list`() = runBlocking {
+        online()
+        coEvery { schema.tables("app", any()) } returns listOf(table("users"))
+        repository.tables(connectionId, "app")
+        val listedAt = repository.observeTablesCapturedAt(connectionId, "app").first()
+        // Created on the server since, and opened from a query result.
+        coEvery { schema.structure("app", "orders", any()) } returns ordersStructure
+        Thread.sleep(5)
+        repository.structure(connectionId, "app", "orders")
+
+        assertEquals("the list was not re-read", listedAt, repository.observeTablesCapturedAt(connectionId, "app").first())
+        offline()
+        val tables = repository.tables(connectionId, "app") as SchemaView.Cached
+        assertEquals(listOf("orders", "users"), tables.value.map { it.name })
+        assertEquals(listedAt, tables.capturedAt)
+        assertTrue(repository.structure(connectionId, "app", "orders") is SchemaView.Cached)
+    }
+
+    @Test
     fun `views and triggers are captured as a set and read back offline`() = runBlocking {
         online()
         coEvery { schema.viewDefinitions("app") } returns mapOf("recent" to "select 1", "old" to "select 2")
