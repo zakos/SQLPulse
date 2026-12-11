@@ -2,9 +2,7 @@ package hu.laurel.sqlpulse.ui.query
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +18,7 @@ import hu.laurel.sqlpulse.ui.appLocale
 import hu.laurel.sqlpulse.ui.components.DialogButtons
 import hu.laurel.sqlpulse.ui.components.DialogCard
 import hu.laurel.sqlpulse.ui.components.DialogHeading
+import hu.laurel.sqlpulse.ui.components.ProgressStrip
 import hu.laurel.sqlpulse.ui.theme.LocalSemanticColors
 import hu.laurel.sqlpulse.ui.theme.MonoStyles
 import hu.laurel.sqlpulse.ui.theme.Spacing
@@ -50,9 +49,9 @@ fun FullExportProgressCard(progress: FullExportProgress, onCancel: () -> Unit) {
                 style = MonoStyles.cell.copy(fontSize = 12.sp),
                 color = semantic.textSecondary,
             )
-            LinearProgressIndicator(
+            ProgressStrip(
                 progress = { (progress.rows.toFloat() / FullExport.MAX_ROWS).coerceIn(0.02f, 1f) },
-                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                modifier = Modifier.padding(top = 4.dp),
             )
         }
         DialogButtons(

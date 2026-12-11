@@ -27,12 +27,9 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.BasicAlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -58,6 +55,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.laurel.sqlpulse.R
+import hu.laurel.sqlpulse.ui.components.AppMenu
+import hu.laurel.sqlpulse.ui.components.AppMenuItem
 import hu.laurel.sqlpulse.ui.components.PasswordField
 import hu.laurel.sqlpulse.ui.components.BackButton
 import hu.laurel.sqlpulse.data.db.SshKeyAlgorithm
@@ -69,6 +68,7 @@ import hu.laurel.sqlpulse.ui.components.EmptyState
 import hu.laurel.sqlpulse.ui.components.HairlineCard
 import hu.laurel.sqlpulse.ui.components.InfoBadge
 import hu.laurel.sqlpulse.ui.components.MonoBlock
+import hu.laurel.sqlpulse.ui.components.ProgressStrip
 import hu.laurel.sqlpulse.ui.copyToClipboard
 import hu.laurel.sqlpulse.ui.theme.LocalSemanticColors
 import hu.laurel.sqlpulse.ui.theme.MonoStyles
@@ -272,8 +272,8 @@ private fun KeyCard(key: SshKeyEntity, onCopyPublicKey: (SshKeyEntity) -> Unit, 
                 IconButton(onClick = { menuOpen = true }) {
                     Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.key_actions), tint = semantic.textSecondary)
                 }
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    DropdownMenuItem(
+                AppMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    AppMenuItem(
                         text = { Text(stringResource(R.string.key_public_copy)) },
                         leadingIcon = { Icon(Icons.Default.ContentCopy, contentDescription = null) },
                         onClick = {
@@ -281,7 +281,7 @@ private fun KeyCard(key: SshKeyEntity, onCopyPublicKey: (SshKeyEntity) -> Unit, 
                             onCopyPublicKey(key)
                         },
                     )
-                    DropdownMenuItem(
+                    AppMenuItem(
                         text = { Text(stringResource(R.string.key_delete), color = semantic.danger) },
                         leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null, tint = semantic.danger) },
                         onClick = {
@@ -374,7 +374,7 @@ fun KeyImportCard(
             state.error?.let {
                 Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
-            if (state.busy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            if (state.busy) ProgressStrip()
             }
             DialogButtons(
                 cancelLabel = stringResource(R.string.cancel),

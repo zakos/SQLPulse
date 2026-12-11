@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -20,11 +19,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,9 +42,12 @@ import androidx.compose.ui.unit.sp
 import hu.laurel.sqlpulse.R
 import hu.laurel.sqlpulse.data.schema.CacheAgeUnit
 import hu.laurel.sqlpulse.data.schema.SchemaCache
+import hu.laurel.sqlpulse.ui.components.AppMenu
+import hu.laurel.sqlpulse.ui.components.AppMenuItem
 import hu.laurel.sqlpulse.ui.components.ColorRail
 import hu.laurel.sqlpulse.ui.components.HairlineCard
 import hu.laurel.sqlpulse.ui.components.InfoBadge
+import hu.laurel.sqlpulse.ui.components.ProgressStrip
 import hu.laurel.sqlpulse.ui.components.StatusDot
 import hu.laurel.sqlpulse.ui.theme.ConnectionColor
 import hu.laurel.sqlpulse.ui.theme.LocalSemanticColors
@@ -104,10 +103,7 @@ internal fun SideCard(side: DiffSide, state: SchemaDiffUiState, controller: Sche
                 }
                 CaptureLines(current, state.now)
                 current.progress?.let { (done, total) ->
-                    LinearProgressIndicator(
-                        progress = { if (total == 0) 0f else done.toFloat() / total },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    ProgressStrip(progress = { if (total == 0) 0f else done.toFloat() / total })
                     Text(
                         stringResource(R.string.schemadiff_refreshing, done, total),
                         style = MaterialTheme.typography.bodySmall,
@@ -218,9 +214,9 @@ private fun <T> Picker(
                 modifier = Modifier.size(20.dp),
             )
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        AppMenu(expanded = open, onDismissRequest = { open = false }) {
             options.forEach { (value, label) ->
-                DropdownMenuItem(
+                AppMenuItem(
                     text = { Text(label, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     onClick = {
                         open = false

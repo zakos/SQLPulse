@@ -20,7 +20,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
@@ -48,6 +47,7 @@ import hu.laurel.sqlpulse.data.backup.MergeDecision
 import hu.laurel.sqlpulse.data.backup.MergeResolution
 import hu.laurel.sqlpulse.data.backup.PassphrasePolicy
 import hu.laurel.sqlpulse.ui.components.HairlineCard
+import hu.laurel.sqlpulse.ui.components.ProgressStrip
 import hu.laurel.sqlpulse.ui.components.SectionCaption
 import hu.laurel.sqlpulse.ui.theme.LocalSemanticColors
 import hu.laurel.sqlpulse.ui.theme.Shapes
@@ -113,7 +113,7 @@ fun BackupScreenContent(
             )
 
             if (state.busy) {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                ProgressStrip()
                 Text(
                     text = stringResource(R.string.backup_working),
                     style = MaterialTheme.typography.bodySmall,

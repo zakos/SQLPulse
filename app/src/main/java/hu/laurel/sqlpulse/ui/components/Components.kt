@@ -107,35 +107,34 @@ fun StepIndicator(
                 else -> idle
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(18.dp)
-                        .then(
-                            if (step == current) {
-                                Modifier.border(4.dp, color.copy(alpha = 0.2f), CircleShape)
-                            } else {
-                                Modifier
-                            },
-                        )
-                        .border(2.dp, color, CircleShape)
-                        .background(
-                            if (step in completed || step == failed) color else Color.Transparent,
-                            CircleShape,
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    val mark = when {
-                        step == failed -> Icons.Default.Close
-                        step in completed -> Icons.Default.Check
-                        else -> null
-                    }
-                    if (mark != null) {
-                        Icon(
-                            mark,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.background,
-                            modifier = Modifier.size(12.dp),
-                        )
+                // The step being worked on is the expressive loading shape, in the step's amber:
+                // the one moving thing in the row, so the eye finds where the connection is.
+                if (step == current && step != failed) {
+                    WaitIndicator(size = 18.dp, color = color)
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .size(18.dp)
+                            .border(2.dp, color, CircleShape)
+                            .background(
+                                if (step in completed || step == failed) color else Color.Transparent,
+                                CircleShape,
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        val mark = when {
+                            step == failed -> Icons.Default.Close
+                            step in completed -> Icons.Default.Check
+                            else -> null
+                        }
+                        if (mark != null) {
+                            Icon(
+                                mark,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.background,
+                                modifier = Modifier.size(12.dp),
+                            )
+                        }
                     }
                 }
                 Text(
