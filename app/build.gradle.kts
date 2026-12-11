@@ -24,7 +24,7 @@ val buildNumber = (System.getenv("VERSION_CODE") ?: System.getenv("GITHUB_RUN_NU
  * pull request that changes this number is merged into main; every other merge only refreshes the
  * rolling "nightly" pre-release. Keep it a plain string on one line: the workflow reads it with sed.
  */
-val appVersion = "0.2.0"
+val appVersion = "0.3.0"
 
 /**
  * Signing material, taken from the environment.

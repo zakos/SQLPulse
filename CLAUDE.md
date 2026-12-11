@@ -306,6 +306,7 @@ CONNECTIONS → EDITOR, KEYS, SERVER, PULSE, BACKUP, MAP, SETTINGS → WRITE_LOG
 
 - 2026-12-11: Eszközlánc: Material3 1.5.0 → Compose BOM 2026.12.00, AGP 9.5, Kotlin 2.3, Gradle 9.9,
   compileSdk 37.1, targetSdk 36, Hilt 2.61, Room 2.8.5, SQLCipher 4.21. Locale: `LocalLocale`.
+  `appVersion = "0.3.0"` (PR #6 → stabil `v0.3.0` kiadás).
 - 2026-12-11: Belső refaktor: 0 Kotlin-figyelmeztetés; nagy fájlok szétbontva (QueryEditorScreen
   1930→231, QueryEditorViewModel 1568→727 + `QueryRunner/QuerySuggestions/QueryExports/QuerySnapshots/
   QueryDraftKeeper`, ConnectionEditor, TableDetail, …); közös `BackButton`, `PasswordField`,
