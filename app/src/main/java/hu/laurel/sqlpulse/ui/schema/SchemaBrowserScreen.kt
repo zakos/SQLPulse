@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountTree
 import androidx.compose.material.icons.filled.Close
@@ -20,11 +21,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.Terminal
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -43,13 +40,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.laurel.sqlpulse.R
+import hu.laurel.sqlpulse.ui.components.AppMenu
+import hu.laurel.sqlpulse.ui.components.AppMenuItem
 import hu.laurel.sqlpulse.ui.components.BackButton
 import hu.laurel.sqlpulse.data.connection.ConnectionEnvironment
 import hu.laurel.sqlpulse.data.schema.ObjectKind
 import hu.laurel.sqlpulse.data.sql.dialect.EngineFeature
+import hu.laurel.sqlpulse.ui.components.PageWaitIndicator
+import hu.laurel.sqlpulse.ui.components.PrimaryExtendedFab
+import hu.laurel.sqlpulse.ui.components.rememberFabExpanded
 import hu.laurel.sqlpulse.ui.engine.LocalEngineFeatures
 import hu.laurel.sqlpulse.data.schema.SchemaRoutine
 import hu.laurel.sqlpulse.data.sql.SqlSessionState
@@ -58,7 +61,6 @@ import hu.laurel.sqlpulse.ui.components.EmptyState
 import hu.laurel.sqlpulse.ui.components.isWideWindow
 import hu.laurel.sqlpulse.ui.copyToClipboard
 import hu.laurel.sqlpulse.ui.theme.LocalSemanticColors
-import hu.laurel.sqlpulse.ui.theme.Shapes
 import hu.laurel.sqlpulse.ui.theme.Spacing
 import hu.laurel.sqlpulse.ui.theme.sqlPulseTopBarColors
 
@@ -145,6 +147,7 @@ fun SchemaBrowserContent(
     val semantic = LocalSemanticColors.current
     // Screens the live engine cannot back are not offered at all (MySQL has them all).
     val engine = LocalEngineFeatures.current
+    val listState = rememberLazyListState()
     Scaffold(
         topBar = {
             TopAppBar(
@@ -186,10 +189,10 @@ fun SchemaBrowserContent(
                         IconButton(onClick = { overflowOpen = true }) {
                             Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.storage_more))
                         }
-                        DropdownMenu(expanded = overflowOpen, onDismissRequest = { overflowOpen = false }) {
+                        AppMenu(expanded = overflowOpen, onDismissRequest = { overflowOpen = false }) {
                             @Composable
                             fun item(label: Int, icon: androidx.compose.ui.graphics.vector.ImageVector, go: () -> Unit) {
-                                DropdownMenuItem(
+                                AppMenuItem(
                                     text = { Text(stringResource(label)) },
                                     leadingIcon = { Icon(icon, contentDescription = null) },
                                     onClick = {
@@ -210,13 +213,11 @@ fun SchemaBrowserContent(
         // Writing a query is what one comes to a schema for, so it is the one big button.
         floatingActionButton = {
             if (state.session is SqlSessionState.Ready) {
-                ExtendedFloatingActionButton(
+                PrimaryExtendedFab(
                     onClick = actions.onOpenQuery,
                     icon = { Icon(Icons.Default.Terminal, contentDescription = null) },
                     text = { Text(stringResource(R.string.query_title)) },
-                    shape = Shapes.card,
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    expanded = rememberFabExpanded(listState),
                 )
             }
         },
@@ -288,7 +289,7 @@ fun SchemaBrowserContent(
                         }
 
                         if (state.loading) {
-                            CircularProgressIndicator(modifier = Modifier.padding(Spacing.l))
+                            PageWaitIndicator()
                         }
 
                         if (state.isEmpty) {
@@ -300,7 +301,12 @@ fun SchemaBrowserContent(
                                 modifier = Modifier.fillMaxWidth(),
                             )
                         } else {
-                            LazyColumn(modifier = Modifier.fillMaxSize()) {
+                            LazyColumn(
+                                modifier = Modifier.fillMaxSize(),
+                                state = listState,
+                                // Room under the last row for the query button, folded or not.
+                                contentPadding = PaddingValues(bottom = 112.dp),
+                            ) {
                                 when (state.objectKind) {
                                     ObjectKind.TABLES, ObjectKind.VIEWS ->
                                         items(state.visibleTables, key = { "${it.database}.${it.name}" }) { table ->

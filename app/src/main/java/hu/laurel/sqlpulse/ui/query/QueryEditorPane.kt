@@ -1,5 +1,7 @@
 package hu.laurel.sqlpulse.ui.query
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,19 +25,18 @@ import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SplitButtonDefaults
+import androidx.compose.material3.SplitButtonLayout
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,10 +48,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
@@ -64,6 +68,11 @@ import hu.laurel.sqlpulse.data.query.KeyBarItem
 import hu.laurel.sqlpulse.data.sql.dialect.DatabaseEngine
 import hu.laurel.sqlpulse.data.sql.dialect.EngineFeature
 import hu.laurel.sqlpulse.data.sql.dialect.SqlDialects
+import hu.laurel.sqlpulse.ui.components.AppMenu
+import hu.laurel.sqlpulse.ui.components.AppMenuItem
+import hu.laurel.sqlpulse.ui.components.ProgressStrip
+import hu.laurel.sqlpulse.ui.components.barEnter
+import hu.laurel.sqlpulse.ui.components.barExit
 import hu.laurel.sqlpulse.ui.engine.LocalEngineFeatures
 import hu.laurel.sqlpulse.ui.settings.KeyFace
 import hu.laurel.sqlpulse.ui.settings.keyName
@@ -100,7 +109,9 @@ internal fun QueryEditorPane(
         onClose = viewModel::requestCloseTab,
     )
 
-    if (ui.findOpen) {
+    // Bars that come and go inside the column open and close on the motion scheme's springs
+    // rather than popping, so the editor below is seen to move instead of jumping.
+    AnimatedVisibility(visible = ui.findOpen, enter = barEnter(), exit = barExit()) {
         FindReplaceBar(
             onReplaceAll = { find, replacement -> viewModel.replaceAll(find, replacement) },
             onClose = { ui.findOpen = false },
@@ -166,14 +177,14 @@ internal fun QueryEditorPane(
         )
     }
 
-    if (state.inTransaction) {
+    AnimatedVisibility(visible = state.inTransaction, enter = barEnter(), exit = barExit()) {
         TransactionBar(
             onCommit = { viewModel.setTransaction(false) },
             onRollback = viewModel::rollback,
         )
     }
 
-    if (state.running) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+    if (state.running) ProgressStrip()
 
     if (ui.snippetsOpen) {
         val active = state.active
@@ -255,6 +266,7 @@ private fun RunBar(
     // thing to press on the right, big enough for a thumb. The rarer actions
     // share a menu instead of a row of buttons that would not fit a phone.
     var runMenuOpen by remember { mutableStateOf(false) }
+    val moreActions = stringResource(R.string.query_more_actions)
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = Spacing.m),
         verticalAlignment = Alignment.CenterVertically,
@@ -275,102 +287,157 @@ private fun RunBar(
             )
         }
         if (state.running) {
+            // The same height and the same pill as the run button it stands in for, so the bar
+            // does not jump; red, because stopping is the one thing to do here.
             Button(
                 onClick = viewModel::cancel,
-                shape = Shapes.button,
-                modifier = Modifier.height(52.dp),
+                shapes = ButtonDefaults.shapesFor(ButtonDefaults.MediumContainerHeight),
+                modifier = Modifier.height(ButtonDefaults.MediumContainerHeight),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = semantic.danger,
                     contentColor = MaterialTheme.colorScheme.onError,
                 ),
+                contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MediumContainerHeight),
             ) {
                 Icon(Icons.Default.Stop, contentDescription = null)
                 Text(
                     stringResource(R.string.query_cancel),
-                    modifier = Modifier.padding(start = Spacing.s),
-                )
-            }
-        } else {
-            Box {
-                IconButton(onClick = { runMenuOpen = true }) {
-                    Icon(
-                        Icons.Default.MoreVert,
-                        contentDescription = stringResource(R.string.query_more_actions),
-                        tint = semantic.textSecondary,
-                    )
-                }
-                DropdownMenu(expanded = runMenuOpen, onDismissRequest = { runMenuOpen = false }) {
-                    // Hidden, not greyed out, where the engine has no plan to read.
-                    if (explainAvailable) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.query_explain)) },
-                            enabled = state.sql.isNotBlank() && state.connectionName != null,
-                            onClick = {
-                                runMenuOpen = false
-                                viewModel.explain()
-                            },
-                        )
-                    }
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.editor_snippets)) },
-                        onClick = {
-                            runMenuOpen = false
-                            onSnippets()
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.editor_share_query)) },
-                        enabled = state.sql.isNotBlank(),
-                        onClick = {
-                            runMenuOpen = false
-                            viewModel.shareQuery()
-                        },
-                    )
-                    if (state.isScript && !state.hasSelection) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.query_run_current)) },
-                            enabled = state.connectionName != null,
-                            onClick = {
-                                runMenuOpen = false
-                                viewModel.runCurrent()
-                            },
-                        )
-                    }
-                    // Only where writes are possible at all; on a read-only connection
-                    // there is nothing a transaction could hold back.
-                    if (!state.readOnly && !state.inTransaction) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.transaction_begin)) },
-                            enabled = state.connectionName != null,
-                            onClick = {
-                                runMenuOpen = false
-                                viewModel.setTransaction(true)
-                            },
-                        )
-                    }
-                }
-            }
-            Button(
-                onClick = { viewModel.run() },
-                enabled = state.sql.isNotBlank() && state.connectionName != null,
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.height(52.dp),
-                contentPadding = PaddingValues(start = 18.dp, end = 22.dp),
-            ) {
-                Icon(Icons.Default.PlayArrow, contentDescription = null)
-                Text(
-                    // The label says what pressing it will actually do.
-                    stringResource(
-                        when {
-                            state.hasSelection -> R.string.query_run_selection
-                            state.isScript -> R.string.query_run_all
-                            else -> R.string.query_run
-                        },
-                    ),
                     style = MaterialTheme.typography.labelLarge.copy(fontSize = 16.sp),
                     modifier = Modifier.padding(start = Spacing.s),
                 )
             }
+        } else {
+            // A split button: running is the big half; the rarer actions that belong to the same
+            // statement (explain it, run only the statement under the cursor, share it, start a
+            // transaction for it) open from the chevron half instead of a separate ⋮ beside it.
+            val height = ButtonDefaults.MediumContainerHeight
+            val canRun = state.sql.isNotBlank() && state.connectionName != null
+            SplitButtonLayout(
+                leadingButton = {
+                    SplitButtonDefaults.LeadingButton(
+                        onClick = { viewModel.run() },
+                        enabled = canRun,
+                        shapes = SplitButtonDefaults.leadingButtonShapesFor(height),
+                        contentPadding = SplitButtonDefaults.leadingButtonContentPaddingFor(height),
+                        modifier = Modifier.height(height),
+                    ) {
+                        Icon(Icons.Default.PlayArrow, contentDescription = null)
+                        Text(
+                            // The label says what pressing it will actually do.
+                            stringResource(
+                                when {
+                                    state.hasSelection -> R.string.query_run_selection
+                                    state.isScript -> R.string.query_run_all
+                                    else -> R.string.query_run
+                                },
+                            ),
+                            style = MaterialTheme.typography.labelLarge.copy(fontSize = 16.sp),
+                            modifier = Modifier.padding(start = Spacing.s),
+                        )
+                    }
+                },
+                trailingButton = {
+                    Box {
+                        SplitButtonDefaults.TrailingButton(
+                            checked = runMenuOpen,
+                            onCheckedChange = { runMenuOpen = it },
+                            shapes = SplitButtonDefaults.trailingButtonShapesFor(height),
+                            contentPadding = SplitButtonDefaults.trailingButtonContentPaddingFor(height),
+                            modifier = Modifier
+                                .height(height)
+                                .semantics { contentDescription = moreActions },
+                        ) {
+                            // The chevron turns over while the menu is open, with the motion
+                            // scheme's spring, like the button's own shape change.
+                            val rotation by animateFloatAsState(
+                                targetValue = if (runMenuOpen) 180f else 0f,
+                                animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                                label = "runMenuChevron",
+                            )
+                            Icon(
+                                Icons.Default.KeyboardArrowDown,
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .size(SplitButtonDefaults.trailingButtonIconSizeFor(height))
+                                    .graphicsLayer { rotationZ = rotation },
+                            )
+                        }
+                        RunMenu(
+                            expanded = runMenuOpen,
+                            onDismiss = { runMenuOpen = false },
+                            state = state,
+                            viewModel = viewModel,
+                            explainAvailable = explainAvailable,
+                            onSnippets = onSnippets,
+                        )
+                    }
+                },
+            )
+        }
+    }
+}
+
+/**
+ * The run button's menu: the actions on the same statement that are not "run it". Only those that
+ * can apply are listed — EXPLAIN where the engine has a plan, a transaction where writes can happen.
+ */
+@Composable
+private fun RunMenu(
+    expanded: Boolean,
+    onDismiss: () -> Unit,
+    state: QueryEditorUiState,
+    viewModel: QueryEditorController,
+    explainAvailable: Boolean,
+    onSnippets: () -> Unit,
+) {
+    AppMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        // Hidden, not greyed out, where the engine has no plan to read.
+        if (explainAvailable) {
+            AppMenuItem(
+                text = { Text(stringResource(R.string.query_explain)) },
+                enabled = state.sql.isNotBlank() && state.connectionName != null,
+                onClick = {
+                    onDismiss()
+                    viewModel.explain()
+                },
+            )
+        }
+        AppMenuItem(
+            text = { Text(stringResource(R.string.editor_snippets)) },
+            onClick = {
+                onDismiss()
+                onSnippets()
+            },
+        )
+        AppMenuItem(
+            text = { Text(stringResource(R.string.editor_share_query)) },
+            enabled = state.sql.isNotBlank(),
+            onClick = {
+                onDismiss()
+                viewModel.shareQuery()
+            },
+        )
+        if (state.isScript && !state.hasSelection) {
+            AppMenuItem(
+                text = { Text(stringResource(R.string.query_run_current)) },
+                enabled = state.connectionName != null,
+                onClick = {
+                    onDismiss()
+                    viewModel.runCurrent()
+                },
+            )
+        }
+        // Only where writes are possible at all; on a read-only connection
+        // there is nothing a transaction could hold back.
+        if (!state.readOnly && !state.inTransaction) {
+            AppMenuItem(
+                text = { Text(stringResource(R.string.transaction_begin)) },
+                enabled = state.connectionName != null,
+                onClick = {
+                    onDismiss()
+                    viewModel.setTransaction(true)
+                },
+            )
         }
     }
 }
@@ -475,25 +542,35 @@ private fun CollapsedEditor(
 @Composable
 private fun TransactionBar(onCommit: () -> Unit, onRollback: () -> Unit) {
     val semantic = LocalSemanticColors.current
-    Row(
+    // The sentence on a line of its own and the two buttons under it: side by side, the buttons
+    // took the width and the sentence was squeezed to a letter per line on a phone.
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .background(semantic.warning.copy(alpha = 0.14f))
             .drawBehind { drawRect(semantic.warning.copy(alpha = 0.4f), size = size.copy(height = 1.dp.toPx())) }
             .padding(start = Spacing.l, end = Spacing.m, top = Spacing.s, bottom = Spacing.s),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
-        Icon(Icons.AutoMirrored.Filled.CallSplit, contentDescription = null, tint = semantic.warning, modifier = Modifier.size(18.dp))
-        Text(
-            text = stringResource(R.string.transaction_open),
-            style = MaterialTheme.typography.bodySmall,
-            color = semantic.warning,
-            modifier = Modifier.weight(1f),
-        )
-        OutlinedButton(onClick = onRollback, shape = Shapes.button) { Text(stringResource(R.string.transaction_rollback)) }
-        Button(onClick = onCommit, shape = Shapes.button) {
-            Text(stringResource(R.string.transaction_commit))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+        ) {
+            Icon(Icons.AutoMirrored.Filled.CallSplit, contentDescription = null, tint = semantic.warning, modifier = Modifier.size(18.dp))
+            Text(
+                text = stringResource(R.string.transaction_open),
+                style = MaterialTheme.typography.bodySmall,
+                color = semantic.warning,
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.s, Alignment.End),
+        ) {
+            OutlinedButton(onClick = onRollback, shape = Shapes.button) { Text(stringResource(R.string.transaction_rollback)) }
+            Button(onClick = onCommit, shape = Shapes.button) {
+                Text(stringResource(R.string.transaction_commit))
+            }
         }
     }
 }

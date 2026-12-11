@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -18,12 +19,10 @@ import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -46,8 +45,9 @@ import hu.laurel.sqlpulse.data.connection.ConnectionEnvironment
 import hu.laurel.sqlpulse.data.db.ConnectionEntity
 import hu.laurel.sqlpulse.ssh.TunnelState
 import hu.laurel.sqlpulse.ui.components.EmptyState
+import hu.laurel.sqlpulse.ui.components.PrimaryExtendedFab
+import hu.laurel.sqlpulse.ui.components.rememberFabExpanded
 import hu.laurel.sqlpulse.ui.theme.LocalSemanticColors
-import hu.laurel.sqlpulse.ui.theme.Shapes
 import hu.laurel.sqlpulse.ui.theme.Spacing
 import hu.laurel.sqlpulse.ui.theme.sqlPulseTopBarColors
 import kotlinx.coroutines.delay
@@ -140,6 +140,7 @@ fun ConnectionListContent(
     actions: ConnectionListActions,
 ) {
     var environmentFilter by rememberSaveable { mutableStateOf<String?>(null) }
+    val listState = rememberLazyListState()
 
     Scaffold(
         topBar = {
@@ -176,13 +177,11 @@ fun ConnectionListContent(
         },
         floatingActionButton = {
             if (state.connections.isNotEmpty()) {
-                ExtendedFloatingActionButton(
+                PrimaryExtendedFab(
                     onClick = actions.onCreate,
                     icon = { Icon(Icons.Default.Add, contentDescription = null) },
                     text = { Text(stringResource(R.string.connection_new)) },
-                    shape = Shapes.card,
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    expanded = rememberFabExpanded(listState),
                 )
             }
         },
@@ -204,12 +203,13 @@ fun ConnectionListContent(
                 }
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
+                    state = listState,
                     // Room at the bottom for the extended button, so it never covers the last card.
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(
                         start = Spacing.l,
                         end = Spacing.l,
                         top = Spacing.xs,
-                        bottom = 96.dp,
+                        bottom = 112.dp,
                     ),
                     verticalArrangement = Arrangement.spacedBy(Spacing.m),
                 ) {

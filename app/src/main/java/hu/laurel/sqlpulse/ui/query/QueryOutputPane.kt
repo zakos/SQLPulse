@@ -1,5 +1,6 @@
 package hu.laurel.sqlpulse.ui.query
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,18 +23,12 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.TableRows
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -62,7 +57,13 @@ import hu.laurel.sqlpulse.data.grid.ResultFilters
 import hu.laurel.sqlpulse.data.snapshot.SnapshotLabels
 import hu.laurel.sqlpulse.ui.appLocale
 import hu.laurel.sqlpulse.ui.chart.ResultChartPanel
+import hu.laurel.sqlpulse.ui.components.AppMenu
+import hu.laurel.sqlpulse.ui.components.AppMenuItem
 import hu.laurel.sqlpulse.ui.components.EmptyState
+import hu.laurel.sqlpulse.ui.components.SegmentedChoice
+import hu.laurel.sqlpulse.ui.components.ToggleIconButton
+import hu.laurel.sqlpulse.ui.components.barEnter
+import hu.laurel.sqlpulse.ui.components.barExit
 import hu.laurel.sqlpulse.ui.explain.ExplainPlanSection
 import hu.laurel.sqlpulse.ui.grid.CellSelection
 import hu.laurel.sqlpulse.ui.grid.ExportSheet
@@ -88,30 +89,22 @@ internal fun ColumnScope.QueryOutputPane(
     val favourites by viewModel.favourites.collectAsStateWithLifecycle()
     val editState by viewModel.resultEditing.state.collectAsStateWithLifecycle()
 
-    SingleChoiceSegmentedButtonRow(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Spacing.l, vertical = Spacing.s),
-    ) {
-        QueryPanel.entries.forEachIndexed { index, panel ->
-            SegmentedButton(
-                selected = state.panel == panel,
-                onClick = { viewModel.selectPanel(panel) },
-                shape = SegmentedButtonDefaults.itemShape(index, QueryPanel.entries.size),
-                label = {
-                    Text(
-                        stringResource(
-                            when (panel) {
-                                QueryPanel.RESULT -> R.string.query_panel_result
-                                QueryPanel.HISTORY -> R.string.query_panel_history
-                                QueryPanel.FAVOURITES -> R.string.query_panel_favourites
-                            },
-                        ),
-                    )
+    // The same connected group as every other few-way choice in the app.
+    SegmentedChoice(
+        options = QueryPanel.entries,
+        selected = state.panel,
+        label = { panel ->
+            stringResource(
+                when (panel) {
+                    QueryPanel.RESULT -> R.string.query_panel_result
+                    QueryPanel.HISTORY -> R.string.query_panel_history
+                    QueryPanel.FAVOURITES -> R.string.query_panel_favourites
                 },
             )
-        }
-    }
+        },
+        onSelect = viewModel::selectPanel,
+        modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s),
+    )
 
     if (state.statements.size > 1) {
         LazyRow(
@@ -190,11 +183,11 @@ private fun SnapshotMenu(state: QueryEditorUiState, viewModel: QueryEditorContro
                     contentDescription = stringResource(R.string.snapshot_menu),
                 )
             }
-            DropdownMenu(
+            AppMenu(
                 expanded = ui.snapshotMenuOpen,
                 onDismissRequest = { ui.snapshotMenuOpen = false },
             ) {
-                DropdownMenuItem(
+                AppMenuItem(
                     text = {
                         Text(
                             stringResource(
@@ -212,7 +205,7 @@ private fun SnapshotMenu(state: QueryEditorUiState, viewModel: QueryEditorContro
                         viewModel.takeSnapshot()
                     },
                 )
-                DropdownMenuItem(
+                AppMenuItem(
                     text = { Text(stringResource(R.string.snapshot_compare)) },
                     enabled = state.snapshot != null,
                     onClick = {
@@ -221,7 +214,7 @@ private fun SnapshotMenu(state: QueryEditorUiState, viewModel: QueryEditorContro
                     },
                 )
                 if (state.snapshot != null) {
-                    DropdownMenuItem(
+                    AppMenuItem(
                         text = { Text(stringResource(R.string.snapshot_discard)) },
                         onClick = {
                             ui.snapshotMenuOpen = false
@@ -341,7 +334,9 @@ private fun ResultPanel(
                         )
                     }
                 }
-                IconButton(onClick = onToggleFilter) {
+                // The filter and the chart are panels that are open or shut, so they are toggles:
+                // an open one is a rounded square on the accent, a shut one a plain round icon.
+                ToggleIconButton(checked = state.filterOpen, onCheckedChange = { onToggleFilter() }) {
                     Icon(
                         imageVector = Icons.Default.FilterList,
                         contentDescription = stringResource(
@@ -356,9 +351,9 @@ private fun ResultPanel(
                         },
                     )
                 }
-                IconButton(onClick = onToggleChart) {
+                ToggleIconButton(checked = state.showChart, onCheckedChange = { onToggleChart() }) {
                     Icon(
-                        imageVector = if (state.showChart) Icons.Default.TableRows else Icons.Default.BarChart,
+                        imageVector = Icons.Default.BarChart,
                         contentDescription = stringResource(
                             if (state.showChart) R.string.chart_hide else R.string.chart_show,
                         ),
@@ -391,7 +386,7 @@ private fun ResultPanel(
                     modifier = Modifier.padding(horizontal = Spacing.l),
                 )
             }
-            if (state.filterOpen) {
+            AnimatedVisibility(visible = state.filterOpen, enter = barEnter(), exit = barExit()) {
                 ResultFilterBar(
                     table = result,
                     filter = state.resultFilter,
