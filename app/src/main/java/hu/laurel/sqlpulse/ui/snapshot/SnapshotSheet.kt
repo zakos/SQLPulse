@@ -66,9 +66,8 @@ import hu.laurel.sqlpulse.ui.theme.LocalSemanticColors
 import hu.laurel.sqlpulse.ui.theme.MonoStyles
 import hu.laurel.sqlpulse.ui.theme.Shapes
 import hu.laurel.sqlpulse.ui.theme.Spacing
-import androidx.compose.ui.platform.LocalConfiguration
 import hu.laurel.sqlpulse.data.snapshot.SnapshotLabels
-import java.util.Locale
+import hu.laurel.sqlpulse.ui.appLocale
 
 /**
  * The time machine's answer, as a sheet over the result it is about.
@@ -141,7 +140,7 @@ internal fun OutcomeBody(outcome: ComparisonOutcome, onPickKey: ((List<String>) 
 internal fun DiffBody(diff: ResultDiff, onPickKey: ((List<String>) -> Unit)? = null) {
     val semantic = LocalSemanticColors.current
     // The app's language, not the JVM's: Hungarian shows 14:05:09, not 2:05:09 PM.
-    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val locale = appLocale()
     fun time(millis: Long) = SnapshotLabels.clock(millis, locale, withSeconds = true)
     val before = diff.beforeOrigin
     val after = diff.afterOrigin

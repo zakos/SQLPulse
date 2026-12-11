@@ -125,7 +125,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.laurel.sqlpulse.R
 import hu.laurel.sqlpulse.data.chart.ChartSpec
@@ -173,9 +173,7 @@ import hu.laurel.sqlpulse.ui.theme.Spacing
 import hu.laurel.sqlpulse.ui.theme.sqlPulseTopBarColors
 import java.text.DateFormat
 import java.util.Date
-import java.util.Locale
 import hu.laurel.sqlpulse.data.snapshot.SnapshotLabels
-import androidx.compose.ui.platform.LocalConfiguration
 
 /**
  * Query editor (§7.4): monospace field with highlighting, the key row the phone keyboard lacks,
@@ -1110,7 +1108,7 @@ private fun ResultPanel(
             // snapshot is one that gets compared against by accident an hour later. When it
             // was taken, and how much of it there is, is the whole of what has to be said here.
             state.snapshot?.let { snapshot ->
-                val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+                val locale = appLocale()
                 val time = SnapshotLabels.clock(snapshot.takenAt, locale)
                 // A snapshot from another connection or database says so: dev and production
                 // results look alike, and the line is the only place that tells them apart.

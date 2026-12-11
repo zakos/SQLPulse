@@ -5,7 +5,6 @@ import java.security.KeyStore
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
@@ -116,7 +115,7 @@ abstract class UnpackSqliteNatives : DefaultTask() {
     }
 }
 
-val sqliteAndroidNatives: Configuration by configurations.creating {
+val sqliteAndroidNatives: Configuration = configurations.create("sqliteAndroidNatives") {
     isCanBeConsumed = false
     isTransitive = false
 }
@@ -134,17 +133,19 @@ androidComponents {
 
 android {
     namespace = "hu.laurel.sqlpulse"
-    compileSdk = 35
+    // 37.1: Compose 1.13 (Material3 1.5.0's BOM) asks for the minor SDK release.
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "hu.laurel.sqlpulse"
         minSdk = 28
-        targetSdk = 35
+        targetSdk = 36
         versionCode = buildNumber
         versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        resourceConfigurations += listOf("en", "hu")
     }
 
     signingConfigs {
@@ -202,8 +203,8 @@ android {
         isCoreLibraryDesugaringEnabled = false
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
+    androidResources {
+        localeFilters += listOf("en", "hu")
     }
 
     buildFeatures {
@@ -234,6 +235,15 @@ android {
         // Paparazzi's layoutlib on the test classpath, lint's Kotlin analysis crashes on them,
         // and nothing under src/test or src/androidTest ships in the APK.
         ignoreTestSources = true
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        // Hilt's @ApplicationContext and friends on constructor properties: take the Kotlin 2.4
+        // default now (parameter and property) rather than a warning per injected class.
+        freeCompilerArgs.add("-Xannotation-default-target=param-property")
     }
 }
 
