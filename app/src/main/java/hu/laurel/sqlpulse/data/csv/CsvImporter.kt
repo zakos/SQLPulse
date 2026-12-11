@@ -76,6 +76,11 @@ class CsvImporter @Inject constructor(
             // The buffer is sized for the separator guess, which reads the head of the file and
             // then puts it back: a BufferedReader can only honour a mark that fits in its buffer.
             val reader = BufferedReader(InputStreamReader(stream, Charsets.UTF_8), LOOKAHEAD)
+            // Excel's "CSV UTF-8" starts the file with a byte order mark. Java's decoder keeps it as
+            // a character, which would make it part of the first column's name, and that column
+            // would then match nothing in the table.
+            reader.mark(1)
+            if (reader.read() != BYTE_ORDER_MARK) reader.reset()
             val separator = CsvParser.guessSeparator(reader, LOOKAHEAD)
 
             var header: List<String> = emptyList()
@@ -172,5 +177,7 @@ class CsvImporter @Inject constructor(
 
         /** How much of the file the separator guess may look at before it has to give it back. */
         const val LOOKAHEAD = 64 * 1024
+
+        const val BYTE_ORDER_MARK = 0xFEFF
     }
 }

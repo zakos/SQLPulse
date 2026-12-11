@@ -249,7 +249,10 @@ class TunnelManager @Inject constructor(
         } catch (e: Exception) {
             fresh.close()
             tunnel = null
-            _state.value = TunnelState.Failed(connectionId, sshFailure(e, verifier))
+            _state.value = TunnelState.Failed(
+                connectionId,
+                sshFailure(e, verifier, usedPassword = credential is SshCredential.Password),
+            )
             return
         } finally {
             // The handshake is over either way; the password has no reason to stay in memory.
@@ -351,7 +354,11 @@ class TunnelManager @Inject constructor(
         return decision.await()
     }
 
-    private fun sshFailure(e: Exception, verifier: PinningHostKeyVerifier): TunnelFailure {
+    /**
+     * @param usedPassword whether the second hop logged in with a password: a refusal then has
+     *   nothing to do with keys or authorized_keys, and saying so sends the user the wrong way.
+     */
+    private fun sshFailure(e: Exception, verifier: PinningHostKeyVerifier, usedPassword: Boolean): TunnelFailure {
         verifier.blocked?.let { blocked ->
             return TunnelFailure(
                 layer = FailureLayer.HOST_KEY,
@@ -366,7 +373,9 @@ class TunnelManager @Inject constructor(
         return when (e) {
             is UserAuthException -> TunnelFailure(
                 FailureLayer.SSH_AUTH,
-                context.getString(R.string.error_auth_rejected),
+                context.getString(
+                    if (usedPassword) R.string.error_auth_rejected_password else R.string.error_auth_rejected,
+                ),
                 e.toString(),
             )
 

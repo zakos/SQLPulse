@@ -91,6 +91,11 @@ class QueryExecutor @Inject constructor(
         val kind = dialect.classify(sql)
         if (kind == StatementKind.OTHER) throw UnsupportedStatementException()
         if (kind == StatementKind.WRITE && readOnly) throw ReadOnlyConnectionException()
+        // One statement per run. The editor splits a script before it gets here, but this is the
+        // chokepoint: most dialects classify a text by its first statement, so a write or a DDL
+        // statement after `SELECT 1;` would ride through as a read, past the write gate and the
+        // write log. pgjdbc runs every statement of such a text (measured), and so does SQL Server.
+        if (SqlScript.split(sql, dialect.grammar).size > 1) throw UnsupportedStatementException()
         if (kind == StatementKind.WRITE) {
             // The production policy, checked where the statement actually runs rather than only in
             // the dialog that offers to run it — the editor is not the only caller.

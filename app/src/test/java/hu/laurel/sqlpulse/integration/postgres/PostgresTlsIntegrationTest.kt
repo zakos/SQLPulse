@@ -12,7 +12,7 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * TLS through the connector's `sslmode` / `sslrootcert` mapping, against a server that has TLS on.
+ * TLS through the connector's `sslmode` / verifying socket factory mapping, against a server that has TLS on.
  *
  * Needs `SQLPULSE_TEST_POSTGRES_SSL_CA` (a PEM file with the CA that signed the server's
  * certificate, which must be valid for the host in the URL) and, for the wrong-CA case,

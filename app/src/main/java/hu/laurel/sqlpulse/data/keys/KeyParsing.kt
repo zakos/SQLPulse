@@ -19,6 +19,7 @@ import net.schmizz.sshj.userauth.keyprovider.PKCS8KeyFile
 import net.schmizz.sshj.userauth.password.PasswordFinder
 import net.schmizz.sshj.userauth.password.Resource
 import java.io.StringReader
+import java.nio.ByteBuffer
 import java.security.KeyFactory
 import java.security.KeyPair
 import java.security.MessageDigest
@@ -73,6 +74,9 @@ object SshKeyParser {
         val text = privateKeyText.trim()
         if (text.startsWith("PuTTY-User-Key-File")) throw KeyRejectedException(KeyRejection.PuttyFormat)
         if (text.contains("BEGIN DSA PRIVATE KEY")) throw KeyRejectedException(KeyRejection.DsaAlgorithm)
+        // An OpenSSH-format DSA key (what ssh-keygen writes today) has a generic header, and sshj
+        // fails on it with a decoding error; the key type in its clear-text public part says why.
+        if (openSshHeader(text)?.keyType == "ssh-dss") throw KeyRejectedException(KeyRejection.DsaAlgorithm)
 
         val provider = providerFor(text, passphrase)
         val keyPair = try {
@@ -92,7 +96,8 @@ object SshKeyParser {
         val trimmed = text.trim()
         return trimmed.contains("ENCRYPTED PRIVATE KEY") ||
             trimmed.contains("Proc-Type: 4,ENCRYPTED") ||
-            (trimmed.contains("BEGIN OPENSSH PRIVATE KEY") && !openSshIsUnencrypted(trimmed))
+            // Unreadable here just means "ask for a passphrase"; parse() reports the real error.
+            (trimmed.contains("BEGIN OPENSSH PRIVATE KEY") && openSshHeader(trimmed)?.cipher != "none")
     }
 
     /** Generates an Ed25519 pair on the device (§5). The 32-byte seed is what gets stored. */
@@ -235,26 +240,41 @@ object SshKeyParser {
         return false
     }
 
+    /** The clear-text part of an OpenSSH v1 key: its cipher ("none" when unencrypted) and key type. */
+    private class OpenSshHeader(val cipher: String, val keyType: String?)
+
     /**
-     * An unencrypted OpenSSH v1 key names "none" as its cipher in the header of the base64 body.
-     * Decoding just the first block is enough to see it.
+     * Reads the header of an OpenSSH v1 key, which is not encrypted even when the key is:
+     * `"openssh-key-v1\0"`, then cipher, KDF name and KDF options as SSH strings, a key count, and
+     * the first public key blob, whose own first string is the key type. Null for anything else.
      */
-    private fun openSshIsUnencrypted(text: String): Boolean = try {
-        val body = text.lineSequence()
-            .filterNot { it.startsWith("-----") }
-            .joinToString("")
-        val decoded = Base64.decode(body, Base64.DEFAULT)
-        // "openssh-key-v1\0" magic, then a string: 4-byte length + cipher name.
-        val magic = "openssh-key-v1".toByteArray(Charsets.US_ASCII)
-        val offset = magic.size + 1
-        val length = ((decoded[offset].toInt() and 0xFF) shl 24) or
-            ((decoded[offset + 1].toInt() and 0xFF) shl 16) or
-            ((decoded[offset + 2].toInt() and 0xFF) shl 8) or
-            (decoded[offset + 3].toInt() and 0xFF)
-        val cipher = String(decoded, offset + 4, length, Charsets.US_ASCII)
-        cipher == "none"
+    private fun openSshHeader(text: String): OpenSshHeader? = try {
+        if (!text.contains("BEGIN OPENSSH PRIVATE KEY")) {
+            null
+        } else {
+            val body = text.trim().lineSequence()
+                .filterNot { it.startsWith("-----") }
+                .joinToString("")
+            val buffer = ByteBuffer.wrap(Base64.decode(body, Base64.DEFAULT))
+            val magic = "openssh-key-v1".toByteArray(Charsets.US_ASCII)
+            buffer.position(magic.size + 1)
+            // A length is checked before it is allocated: a pasted file is anyone's bytes.
+            fun string(from: ByteBuffer): ByteArray {
+                val length = from.int
+                require(length in 0..from.remaining()) { "bad length" }
+                return ByteArray(length).also { from.get(it) }
+            }
+            val cipher = String(string(buffer), Charsets.US_ASCII)
+            string(buffer) // KDF name
+            string(buffer) // KDF options
+            val keyType = if (buffer.int >= 1) {
+                String(string(ByteBuffer.wrap(string(buffer))), Charsets.US_ASCII)
+            } else {
+                null
+            }
+            OpenSshHeader(cipher, keyType)
+        }
     } catch (e: Exception) {
-        // Unreadable here just means "ask for a passphrase"; parse() reports the real error.
-        false
+        null
     }
 }
