@@ -135,19 +135,42 @@ class LiveSqlite : AutoCloseable {
         color: String = "Blue",
         script: List<String> = SHOP,
     ): ConnectionEntity = runBlocking {
-        val saved = connections.save(
-            ConnectionEntity(
-                name = name, color = color, useSshTunnel = false, sshHost = "", sshUser = "", sshKeyId = null,
-                dbHost = "", dbPort = 0, database = "main", dbUser = "", engine = "SQLITE",
-                readOnly = readOnly, environment = environment, fileName = "$name.db",
-            ),
-            password = null,
-        )
+        val saved = connections.save(entity(name, readOnly, environment, color), password = null)
         val file = files.pathFor(saved.id)
         file.delete()
         SqliteFiles.open(file).use { c -> c.createStatement().use { s -> script.forEach(s::execute) } }
         saved
     }
+
+    /**
+     * Saves a file connection the way the editor does after the file picker: [script] is the
+     * original, a document of a [DocumentsOnDisk] provider; the session opens the app's own copy of
+     * it, which has a write-back baseline and the permission to write the original again.
+     */
+    fun saveFromDocument(
+        name: String = "shop",
+        environment: String = "DEVELOPMENT",
+        script: List<String> = SHOP,
+    ): ConnectionEntity = runBlocking {
+        DocumentsOnDisk.install(File(context.cacheDir, "documents"))
+        val original = File(DocumentsOnDisk.directory, "$name.db").apply { delete() }
+        SqliteFiles.open(original).use { c -> c.createStatement().use { s -> script.forEach(s::execute) } }
+        val uri = DocumentsOnDisk.uriOf("$name.db")
+        val saved = connections.save(entity(name, false, environment, "Blue").copy(fileUri = uri.toString()), password = null)
+        val staged = files.stage(uri)
+        files.commit(staged.file, saved.id, staged.source)
+        files.rememberAccess(uri)
+        saved
+    }
+
+    /** The picked original of a [saveFromDocument] connection. */
+    fun original(connection: ConnectionEntity): File = File(DocumentsOnDisk.directory, connection.fileName!!)
+
+    private fun entity(name: String, readOnly: Boolean, environment: String, color: String) = ConnectionEntity(
+        name = name, color = color, useSshTunnel = false, sshHost = "", sshUser = "", sshKeyId = null,
+        dbHost = "", dbPort = 0, database = "main", dbUser = "", engine = "SQLITE",
+        readOnly = readOnly, environment = environment, fileName = "$name.db",
+    )
 
     /** Opens the session the way the tunnel manager's Active state does, and waits until it is ready. */
     fun connect(connection: ConnectionEntity): ConnectionEntity {
@@ -180,12 +203,17 @@ class LiveSqlite : AutoCloseable {
     fun file(connection: ConnectionEntity): File = files.pathFor(connection.id)
 
     /** Reads one value straight from the file, past every layer of the app. */
-    fun count(connection: ConnectionEntity, sql: String): Long = SqliteFiles.open(file(connection)).use { c ->
+    fun count(connection: ConnectionEntity, sql: String, file: File = file(connection)): Long = SqliteFiles.open(file).use { c ->
         c.createStatement().use { s -> s.executeQuery(sql).use { it.next(); it.getLong(1) } }
     }
 
     fun text(connection: ConnectionEntity, sql: String): String? = SqliteFiles.open(file(connection)).use { c ->
         c.createStatement().use { s -> s.executeQuery(sql).use { if (it.next()) it.getString(1) else null } }
+    }
+
+    /** Changes the file behind the app's back, as another program would. */
+    fun execute(connection: ConnectionEntity, sql: String) = SqliteFiles.open(file(connection)).use { c ->
+        c.createStatement().use { it.execute(sql) }
     }
 
     override fun close() {
