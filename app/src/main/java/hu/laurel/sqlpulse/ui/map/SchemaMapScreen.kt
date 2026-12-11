@@ -17,7 +17,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
@@ -62,6 +61,7 @@ import hu.laurel.sqlpulse.ui.components.BackButton
 import hu.laurel.sqlpulse.data.schema.GraphNode
 import hu.laurel.sqlpulse.data.schema.SchemaGraph
 import hu.laurel.sqlpulse.ui.components.HairlineCard
+import hu.laurel.sqlpulse.ui.components.PageWaitIndicator
 import hu.laurel.sqlpulse.ui.theme.LocalSemanticColors
 import hu.laurel.sqlpulse.ui.theme.Mono
 import hu.laurel.sqlpulse.ui.theme.Shapes
@@ -109,16 +109,16 @@ fun SchemaMapScreenContent(
         topBar = {
             TopAppBar(
                 colors = sqlPulseTopBarColors(),
-                title = {
-                    Column {
-                        Text(stringResource(R.string.map_title))
-                        state.database?.let {
-                            Text(
-                                it,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = semantic.textSecondary,
-                            )
-                        }
+                title = { Text(stringResource(R.string.map_title), maxLines = 1) },
+                // The 1.5.0 subtitle slot: the bar sets title and subtitle on its own baselines.
+                subtitle = {
+                    state.database?.let {
+                        Text(
+                            it,
+                            color = semantic.textSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 },
                 navigationIcon = {
@@ -137,7 +137,7 @@ fun SchemaMapScreenContent(
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
             when {
-                state.loading -> LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                state.loading -> PageWaitIndicator()
                 state.error != null -> Message(state.error.orEmpty(), semantic.danger)
                 state.database == null -> Message(stringResource(R.string.map_no_session), semantic.textSecondary)
                 state.graph.isEmpty -> Message(stringResource(R.string.map_empty), semantic.textSecondary)

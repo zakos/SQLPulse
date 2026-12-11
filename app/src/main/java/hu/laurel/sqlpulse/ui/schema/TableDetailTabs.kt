@@ -16,8 +16,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -40,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import hu.laurel.sqlpulse.R
 import hu.laurel.sqlpulse.data.schema.TableStructure
 import hu.laurel.sqlpulse.data.sql.ColumnFilter
+import hu.laurel.sqlpulse.ui.components.AppMenu
+import hu.laurel.sqlpulse.ui.components.AppMenuItem
 import hu.laurel.sqlpulse.ui.components.SectionCaption
 import hu.laurel.sqlpulse.ui.copyToClipboard
 import hu.laurel.sqlpulse.ui.theme.LocalSemanticColors
@@ -178,9 +178,9 @@ internal fun FilterBar(
             OutlinedButton(onClick = { menuOpen = true }, shape = Shapes.button) {
                 Text(column, style = MonoStyles.cell, maxLines = 1)
             }
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            AppMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 columns.forEach { candidate ->
-                    DropdownMenuItem(
+                    AppMenuItem(
                         text = { Text(candidate, style = MonoStyles.cell) },
                         onClick = {
                             menuOpen = false

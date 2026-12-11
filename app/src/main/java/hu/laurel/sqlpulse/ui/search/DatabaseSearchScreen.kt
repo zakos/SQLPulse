@@ -21,7 +21,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -52,6 +51,7 @@ import hu.laurel.sqlpulse.data.search.SearchRow
 import hu.laurel.sqlpulse.ui.components.EmptyState
 import hu.laurel.sqlpulse.ui.components.HairlineCard
 import hu.laurel.sqlpulse.ui.components.InfoBadge
+import hu.laurel.sqlpulse.ui.components.ProgressStrip
 import hu.laurel.sqlpulse.ui.components.SectionCaption
 import hu.laurel.sqlpulse.ui.theme.LocalSemanticColors
 import hu.laurel.sqlpulse.ui.theme.MonoStyles
@@ -99,18 +99,16 @@ fun DatabaseSearchScreenContent(
         topBar = {
             TopAppBar(
                 colors = sqlPulseTopBarColors(),
-                title = {
-                    Column {
-                        Text(stringResource(R.string.dbsearch_title), maxLines = 1)
-                        state.database?.let {
-                            Text(
-                                it,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = semantic.textSecondary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
+                title = { Text(stringResource(R.string.dbsearch_title), maxLines = 1) },
+                // The 1.5.0 subtitle slot: the bar sets title and subtitle on its own baselines.
+                subtitle = {
+                    state.database?.let {
+                        Text(
+                            it,
+                            color = semantic.textSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 },
                 navigationIcon = {
@@ -324,14 +322,13 @@ private fun Progress(state: DatabaseSearchUiState) {
         verticalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
         if (state.running) {
-            if (state.tablesTotal > 0) {
-                LinearProgressIndicator(
-                    progress = { state.tablesDone.toFloat() / state.tablesTotal },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            } else {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-            }
+            ProgressStrip(
+                progress = if (state.tablesTotal > 0) {
+                    { state.tablesDone.toFloat() / state.tablesTotal }
+                } else {
+                    null
+                },
+            )
             Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = state.currentTable?.let { stringResource(R.string.dbsearch_reading, it) }.orEmpty(),

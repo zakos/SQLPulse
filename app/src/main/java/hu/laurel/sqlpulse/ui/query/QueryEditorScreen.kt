@@ -17,8 +17,6 @@ import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -42,6 +40,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.laurel.sqlpulse.R
 import hu.laurel.sqlpulse.data.connection.ConnectionEnvironment
 import hu.laurel.sqlpulse.data.sql.SqlSessionState
+import hu.laurel.sqlpulse.ui.components.AppMenu
+import hu.laurel.sqlpulse.ui.components.AppMenuItem
 import hu.laurel.sqlpulse.ui.components.BackButton
 import hu.laurel.sqlpulse.ui.components.ConnectionLostBanner
 import hu.laurel.sqlpulse.ui.components.ConnectionTitle
@@ -194,8 +194,8 @@ private fun QueryEditorTopBar(
                 IconButton(onClick = { overflowOpen = true }, modifier = Modifier.size(42.dp)) {
                     Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.storage_more))
                 }
-                DropdownMenu(expanded = overflowOpen, onDismissRequest = { overflowOpen = false }) {
-                    DropdownMenuItem(
+                AppMenu(expanded = overflowOpen, onDismissRequest = { overflowOpen = false }) {
+                    AppMenuItem(
                         text = { Text(stringResource(R.string.query_format)) },
                         leadingIcon = { Icon(Icons.AutoMirrored.Filled.FormatAlignLeft, contentDescription = null) },
                         enabled = state.sql.isNotBlank(),
@@ -204,7 +204,7 @@ private fun QueryEditorTopBar(
                             viewModel.format()
                         },
                     )
-                    DropdownMenuItem(
+                    AppMenuItem(
                         text = { Text(stringResource(R.string.query_find)) },
                         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                         onClick = {
@@ -212,7 +212,7 @@ private fun QueryEditorTopBar(
                             ui.findOpen = !ui.findOpen
                         },
                     )
-                    DropdownMenuItem(
+                    AppMenuItem(
                         text = { Text(stringResource(R.string.query_favourite_add)) },
                         leadingIcon = { Icon(Icons.Default.Star, contentDescription = null) },
                         enabled = state.sql.isNotBlank(),

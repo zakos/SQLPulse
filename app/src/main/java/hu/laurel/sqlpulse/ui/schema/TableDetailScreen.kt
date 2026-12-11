@@ -4,15 +4,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Upload
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -33,14 +30,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.laurel.sqlpulse.R
 import hu.laurel.sqlpulse.ui.components.BackButton
+import hu.laurel.sqlpulse.ui.components.PageWaitIndicator
 import hu.laurel.sqlpulse.ui.grid.ExportSheet
 import hu.laurel.sqlpulse.ui.grid.ResultGrid
 import hu.laurel.sqlpulse.ui.theme.LocalSemanticColors
@@ -106,15 +104,15 @@ fun TableDetailScreenContent(
         topBar = {
             TopAppBar(
                 colors = sqlPulseTopBarColors(),
-                title = {
-                    Column {
-                        Text(state.table, style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            state.database,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = semantic.textSecondary,
-                        )
-                    }
+                title = { Text(state.table, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                // The 1.5.0 subtitle slot: the bar sets title and subtitle on its own baselines.
+                subtitle = {
+                    Text(
+                        state.database,
+                        color = semantic.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 },
                 navigationIcon = {
                     BackButton(onClick = { leave() })
@@ -187,9 +185,7 @@ fun TableDetailScreenContent(
             }
 
             if (state.loading) {
-                Box(modifier = Modifier.fillMaxWidth().padding(Spacing.l)) {
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-                }
+                PageWaitIndicator()
             }
 
 

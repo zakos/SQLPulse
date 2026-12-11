@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -50,6 +48,8 @@ import hu.laurel.sqlpulse.data.chart.ChartRefusal
 import hu.laurel.sqlpulse.data.chart.ChartSpec
 import hu.laurel.sqlpulse.data.chart.ResultCharts
 import hu.laurel.sqlpulse.data.sql.ResultTable
+import hu.laurel.sqlpulse.ui.components.AppMenu
+import hu.laurel.sqlpulse.ui.components.AppMenuItem
 import hu.laurel.sqlpulse.ui.components.HairlineCard
 import hu.laurel.sqlpulse.ui.theme.LocalSemanticColors
 import hu.laurel.sqlpulse.ui.theme.Shapes
@@ -212,9 +212,9 @@ private fun <T> Menu(
         OutlinedButton(onClick = { open = true }, shape = Shapes.button) {
             Text(text = label, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        AppMenu(expanded = open, onDismissRequest = { open = false }) {
             options.forEach { option ->
-                DropdownMenuItem(
+                AppMenuItem(
                     text = { Text(optionLabel(option)) },
                     onClick = {
                         open = false

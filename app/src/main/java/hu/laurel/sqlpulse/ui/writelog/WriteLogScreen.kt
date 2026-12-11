@@ -20,8 +20,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.BasicAlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -48,6 +46,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.laurel.sqlpulse.R
+import hu.laurel.sqlpulse.ui.components.AppMenu
+import hu.laurel.sqlpulse.ui.components.AppMenuItem
 import hu.laurel.sqlpulse.ui.components.BackButton
 import hu.laurel.sqlpulse.data.connection.ConnectionEnvironment
 import hu.laurel.sqlpulse.data.db.WriteLogEntity
@@ -116,18 +116,18 @@ fun WriteLogScreenContent(
                     IconButton(onClick = { menuOpen = true }) {
                         Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.writelog_more))
                     }
-                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                        DropdownMenuItem(
+                    AppMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        AppMenuItem(
                             text = { Text(stringResource(R.string.writelog_export_csv)) },
                             enabled = state.entries.isNotEmpty(),
                             onClick = { menuOpen = false; viewModel.export(ExportFormat.CSV) },
                         )
-                        DropdownMenuItem(
+                        AppMenuItem(
                             text = { Text(stringResource(R.string.writelog_export_json)) },
                             enabled = state.entries.isNotEmpty(),
                             onClick = { menuOpen = false; viewModel.export(ExportFormat.JSON) },
                         )
-                        DropdownMenuItem(
+                        AppMenuItem(
                             text = { Text(stringResource(R.string.writelog_clear), color = semantic.danger) },
                             enabled = state.total > 0,
                             onClick = { menuOpen = false; viewModel.requestClear() },

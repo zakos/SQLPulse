@@ -23,8 +23,6 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,6 +49,8 @@ import hu.laurel.sqlpulse.data.csv.MappingIssue
 import hu.laurel.sqlpulse.data.csv.MappingIssueKind
 import hu.laurel.sqlpulse.data.format.LocaleFormat
 import hu.laurel.sqlpulse.ui.appLocale
+import hu.laurel.sqlpulse.ui.components.AppMenu
+import hu.laurel.sqlpulse.ui.components.AppMenuItem
 import hu.laurel.sqlpulse.ui.components.DialogButtons
 import hu.laurel.sqlpulse.ui.components.DialogCard
 import hu.laurel.sqlpulse.ui.components.DialogHeading
@@ -242,8 +242,8 @@ private fun ColumnPicker(
             )
             Icon(Icons.Default.ExpandMore, contentDescription = null, tint = semantic.textSecondary, modifier = Modifier.size(18.dp))
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(
+        AppMenu(expanded = open, onDismissRequest = { open = false }) {
+            AppMenuItem(
                 text = { Text(stringResource(R.string.import_left_out), style = MonoStyles.cell, color = semantic.textSecondary) },
                 onClick = {
                     open = false
@@ -251,7 +251,7 @@ private fun ColumnPicker(
                 },
             )
             options.forEach { (name, type) ->
-                DropdownMenuItem(
+                AppMenuItem(
                     text = {
                         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
                             Text(name, style = MonoStyles.cell, color = MaterialTheme.colorScheme.onSurface)

@@ -17,8 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Lan
 import androidx.compose.material.icons.filled.Terminal
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -46,6 +44,8 @@ import hu.laurel.sqlpulse.data.db.ConnectionEntity
 import hu.laurel.sqlpulse.data.sql.SslMode
 import hu.laurel.sqlpulse.ssh.ConnectStep
 import hu.laurel.sqlpulse.ssh.TunnelState
+import hu.laurel.sqlpulse.ui.components.AppMenu
+import hu.laurel.sqlpulse.ui.components.AppMenuItem
 import hu.laurel.sqlpulse.ui.components.ColorRail
 import hu.laurel.sqlpulse.ui.components.HairlineCard
 import hu.laurel.sqlpulse.ui.components.InfoBadge
@@ -214,9 +214,9 @@ internal fun ConnectionCard(
             }
 
             Box {
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                AppMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     if (connected) {
-                        DropdownMenuItem(
+                        AppMenuItem(
                             text = { Text(stringResource(R.string.connection_disconnect)) },
                             onClick = { menuOpen = false; onDisconnect() },
                         )
@@ -224,7 +224,7 @@ internal fun ConnectionCard(
                     // The write unlock lives with the connection, not with the query screen: the
                     // decision belongs to "this database", not to the statement being typed.
                     if (environment.isProduction && !connection.readOnly) {
-                        DropdownMenuItem(
+                        AppMenuItem(
                             text = {
                                 Text(
                                     stringResource(
@@ -239,21 +239,21 @@ internal fun ConnectionCard(
                             onClick = { menuOpen = false; onUnlockWrites() },
                         )
                         if (writeAccess is WriteAccess.Unlocked) {
-                            DropdownMenuItem(
+                            AppMenuItem(
                                 text = { Text(stringResource(R.string.write_unlock_lock_now)) },
                                 onClick = { menuOpen = false; onLockWrites() },
                             )
                         }
                     }
-                    DropdownMenuItem(
+                    AppMenuItem(
                         text = { Text(stringResource(R.string.connection_edit)) },
                         onClick = { menuOpen = false; onEdit() },
                     )
-                    DropdownMenuItem(
+                    AppMenuItem(
                         text = { Text(stringResource(R.string.connection_duplicate)) },
                         onClick = { menuOpen = false; onDuplicate() },
                     )
-                    DropdownMenuItem(
+                    AppMenuItem(
                         text = { Text(stringResource(R.string.connection_delete)) },
                         onClick = { menuOpen = false; onDelete() },
                     )

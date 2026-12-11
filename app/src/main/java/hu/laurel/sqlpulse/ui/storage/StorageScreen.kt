@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -55,6 +54,7 @@ import hu.laurel.sqlpulse.data.schema.UnusedIndexes
 import hu.laurel.sqlpulse.ui.components.EmptyState
 import hu.laurel.sqlpulse.ui.components.HairlineCard
 import hu.laurel.sqlpulse.ui.components.InfoBadge
+import hu.laurel.sqlpulse.ui.components.PageWaitIndicator
 import hu.laurel.sqlpulse.ui.components.SectionCaption
 import hu.laurel.sqlpulse.ui.theme.LocalSemanticColors
 import hu.laurel.sqlpulse.ui.theme.MonoStyles
@@ -88,18 +88,16 @@ fun StorageScreenContent(
         topBar = {
             TopAppBar(
                 colors = sqlPulseTopBarColors(),
-                title = {
-                    Column {
-                        Text(stringResource(R.string.storage_title), maxLines = 1)
-                        state.database?.let {
-                            Text(
-                                it,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = semantic.textSecondary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
+                title = { Text(stringResource(R.string.storage_title), maxLines = 1) },
+                // The 1.5.0 subtitle slot: the bar sets title and subtitle on its own baselines.
+                subtitle = {
+                    state.database?.let {
+                        Text(
+                            it,
+                            color = semantic.textSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 },
                 navigationIcon = {
@@ -137,7 +135,7 @@ fun StorageScreenContent(
                 state.error?.let {
                     Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 }
-                if (state.loading) CircularProgressIndicator()
+                if (state.loading) PageWaitIndicator()
             }
 
             else -> StorageList(

@@ -15,8 +15,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -42,6 +40,8 @@ import hu.laurel.sqlpulse.data.grid.FilterOperator
 import hu.laurel.sqlpulse.data.grid.ResultFilter
 import hu.laurel.sqlpulse.data.grid.ResultFilters
 import hu.laurel.sqlpulse.data.sql.ResultTable
+import hu.laurel.sqlpulse.ui.components.AppMenu
+import hu.laurel.sqlpulse.ui.components.AppMenuItem
 import hu.laurel.sqlpulse.ui.theme.LocalSemanticColors
 import hu.laurel.sqlpulse.ui.theme.Shapes
 import hu.laurel.sqlpulse.ui.theme.Spacing
@@ -255,9 +255,9 @@ private fun <T> Choice(
             OutlinedButton(onClick = { open = true }, shape = Shapes.button) {
                 Text(text = selected, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            AppMenu(expanded = open, onDismissRequest = { open = false }) {
                 options.forEach { option ->
-                    DropdownMenuItem(
+                    AppMenuItem(
                         text = { Text(optionLabel(option)) },
                         onClick = {
                             open = false

@@ -21,8 +21,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -45,6 +43,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import hu.laurel.sqlpulse.R
+import hu.laurel.sqlpulse.ui.components.AppMenu
+import hu.laurel.sqlpulse.ui.components.AppMenuItem
 import hu.laurel.sqlpulse.ui.theme.LocalSemanticColors
 import hu.laurel.sqlpulse.ui.theme.Spacing
 
@@ -158,22 +158,22 @@ internal fun QueryTabBar(
             IconButton(onClick = { menuOpen = true }) {
                 Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.query_tab_switch))
             }
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                DropdownMenuItem(
+            AppMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                AppMenuItem(
                     text = { Text(stringResource(R.string.query_tab_rename)) },
                     onClick = {
                         menuOpen = false
                         onRename(activeId)
                     },
                 )
-                DropdownMenuItem(
+                AppMenuItem(
                     text = { Text(stringResource(R.string.query_tab_duplicate)) },
                     onClick = {
                         menuOpen = false
                         onDuplicate(activeId)
                     },
                 )
-                DropdownMenuItem(
+                AppMenuItem(
                     text = { Text(stringResource(R.string.query_tab_close)) },
                     onClick = {
                         menuOpen = false
