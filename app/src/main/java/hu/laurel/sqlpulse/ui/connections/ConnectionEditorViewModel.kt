@@ -2,6 +2,7 @@ package hu.laurel.sqlpulse.ui.connections
 
 import android.content.Context
 import android.net.Uri
+import androidx.core.net.toUri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -364,7 +365,7 @@ class ConnectionEditorViewModel @Inject constructor(
     /** The same file again, from where it was first picked, while Android still lets us read it. */
     override fun refreshFile() {
         val uri = _form.value.fileUri ?: return
-        stageFrom(Uri.parse(uri), remember = false)
+        stageFrom(uri.toUri(), remember = false)
     }
 
     private fun stageFrom(uri: Uri, remember: Boolean) {

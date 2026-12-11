@@ -55,6 +55,5 @@
     <string name="backup_error_failed">A művelet nem fejeződött be: %1$s</string>
     <string name="backup_working">Folyamatban…</string>
 
-    <string name="settings_backup">Mentés</string>
     <string name="settings_open_backup">Mentés és visszaállítás</string>
 </resources>

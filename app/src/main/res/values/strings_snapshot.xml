@@ -17,7 +17,6 @@
 
     <string name="snapshot_title">Time machine</string>
     <string name="snapshot_times">%1$s → %2$s</string>
-    <string name="snapshot_unchanged">%1$d unchanged</string>
     <string name="snapshot_identical">Nothing has changed since the snapshot.</string>
     <string name="snapshot_match_key">Rows matched by primary key: %1$s</string>
     <string name="snapshot_match_row">The result has no primary key in it, so whole rows are matched: an edited row shows up as one row gone and one row new.</string>
@@ -26,10 +25,5 @@
     <string name="snapshot_no_result">The last run produced no rows to compare with.</string>
     <string name="snapshot_refused">This result is too wide to compare.</string>
 
-    <string name="snapshot_row_added">New</string>
-    <string name="snapshot_row_removed">Gone</string>
-    <string name="snapshot_row_changed">Changed</string>
-    <string name="snapshot_row_key">Key: %1$s</string>
-    <string name="snapshot_cell_change">%1$s: %2$s → %3$s</string>
     <string name="snapshot_close">Close</string>
 </resources>

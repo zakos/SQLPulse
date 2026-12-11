@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
+import androidx.core.net.toUri
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.io.IOException
@@ -189,14 +190,14 @@ class LocalDatabaseFiles @Inject constructor(
     /** Whether the app can still read [uri] without asking, so the copy can be refreshed. */
     fun canRefresh(uri: String?): Boolean {
         if (uri.isNullOrBlank()) return false
-        val parsed = Uri.parse(uri)
+        val parsed = uri.toUri()
         return context.contentResolver.persistedUriPermissions.any { it.uri == parsed && it.isReadPermission }
     }
 
     /** Whether a persisted grant lets the app write to [uri]. */
     fun canWriteBack(uri: String?): Boolean {
         if (uri.isNullOrBlank()) return false
-        val parsed = Uri.parse(uri)
+        val parsed = uri.toUri()
         return context.contentResolver.persistedUriPermissions.any { it.uri == parsed && it.isWritePermission }
     }
 

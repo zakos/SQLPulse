@@ -57,6 +57,5 @@
     <string name="backup_error_failed">The backup could not be completed: %1$s</string>
     <string name="backup_working">Working…</string>
 
-    <string name="settings_backup">Backup</string>
     <string name="settings_open_backup">Backup and restore</string>
 </resources>

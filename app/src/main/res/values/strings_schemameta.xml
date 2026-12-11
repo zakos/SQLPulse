@@ -7,8 +7,6 @@
     -->
     <string name="structure_collation_table">Table collation: %1$s</string>
     <string name="structure_collation_column">collation %1$s</string>
-    <string name="structure_generated_virtual">generated (virtual)</string>
-    <string name="structure_generated_stored">generated (stored)</string>
     <string name="structure_checks">CHECK constraints</string>
     <string name="structure_check_not_enforced">not enforced</string>
     <string name="structure_partitions">Partitioning</string>

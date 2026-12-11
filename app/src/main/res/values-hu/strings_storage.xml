@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="storage_title">Tárhely</string>
-    <string name="storage_open">Tárhely: tábla- és indexméretek</string>
     <string name="storage_more">Továbbiak</string>
     <string name="storage_no_session_title">Nincs kapcsolat</string>
     <string name="storage_no_database_title">Nincs adatbázis kiválasztva</string>
@@ -20,8 +19,6 @@
     <string name="storage_sort_rows">Sorok</string>
     <string name="storage_sort_free">Szabad hely</string>
     <string name="storage_sort_name">Név</string>
-    <string name="storage_legend_data">Adat</string>
-    <string name="storage_legend_index">Indexek</string>
     <string name="storage_rows_estimate">~%1$s sor becsl.</string>
     <string name="storage_free_space">%1$s szabad</string>
     <string name="storage_updated">módosítva: %1$s</string>

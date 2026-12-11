@@ -29,7 +29,6 @@
     <string name="db_user">MySQL user</string>
     <string name="db_password">MySQL password</string>
     <string name="db_read_only">Read-only</string>
-    <string name="last_used">Last used %1$s</string>
     <string name="never_used">Never used</string>
 
     <!-- Tunnel states -->
@@ -198,13 +197,9 @@
     <string name="server_process_privilege">Seeing other users\' queries needs the PROCESS privilege on the MySQL user.</string>
 
     <string name="tls_mode">MySQL connection encryption</string>
-    <string name="tls_disabled">Off</string>
     <string name="tls_disabled_note">Only sensible through an SSH tunnel, where the tunnel does the encrypting.</string>
-    <string name="tls_required">Encrypted</string>
     <string name="tls_required_note">TLS required, certificate not checked: stops listening, not impersonation.</string>
-    <string name="tls_verify_ca">Encrypted, CA checked</string>
     <string name="tls_verify_ca_note">The server certificate has to be signed by the CA you import below.</string>
-    <string name="tls_verify_identity">Encrypted, CA and host checked</string>
     <string name="tls_verify_identity_note">As above, and the certificate has to match the host you are connecting to. The safe choice for a direct connection.</string>
     <string name="tls_import_ca">Import CA certificate</string>
     <string name="tls_ca_required">This mode needs the CA certificate that signed the server certificate.</string>
@@ -270,7 +265,6 @@
 
     <string name="query_edit">Edit the query</string>
 
-    <string name="settings_privacy">Privacy</string>
     <string name="settings_block_screenshots">Block screenshots</string>
     <string name="settings_block_screenshots_note">Keeps screenshots and the app switcher preview blank. Turn it off to send a screenshot of a problem — a result grid on screen is real data.</string>
 
@@ -305,13 +299,8 @@
     <!-- Importing a CSV file into a table (§1.2 of the research summary). -->
     <string name="import_csv">Import CSV</string>
     <string name="import_title">Import into %1$s</string>
-    <string name="import_rows">%1$d rows will be inserted.</string>
-    <string name="import_columns">Columns filled: %1$s</string>
-    <string name="import_ignored">The table has no such columns, so these are ignored: %1$s</string>
     <string name="import_malformed">%1$d lines had a different number of fields and are skipped.</string>
     <string name="import_no_columns">None of the file\'s columns match this table.</string>
-    <string name="import_blocking">The file does not fill these columns, and the table requires them: %1$s</string>
-    <string name="import_run">Import</string>
 
     <string name="cell_true">Yes (1)</string>
     <string name="cell_false">No (0)</string>
@@ -319,7 +308,6 @@
     <string name="cell_now">Now</string>
 
     <string name="ssh_jump_host">Jump host (optional)</string>
-    <string name="ssh_jump_note">The SSH host is reached through this one. Both hops use the key or password above, and both are checked against their stored host key.</string>
 
     <!-- The server screen's four questions (§2.0 of the research summary). -->
     <string name="server_panel_queries">Queries</string>

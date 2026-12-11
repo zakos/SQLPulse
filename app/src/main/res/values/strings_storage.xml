@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="storage_title">Storage</string>
-    <string name="storage_open">Storage: table and index sizes</string>
     <string name="storage_more">More</string>
     <string name="storage_no_session_title">No connection</string>
     <string name="storage_no_database_title">No database selected</string>
@@ -20,8 +19,6 @@
     <string name="storage_sort_rows">Rows</string>
     <string name="storage_sort_free">Free space</string>
     <string name="storage_sort_name">Name</string>
-    <string name="storage_legend_data">Data</string>
-    <string name="storage_legend_index">Indexes</string>
     <string name="storage_rows_estimate">~%1$s rows est.</string>
     <string name="storage_free_space">%1$s free</string>
     <string name="storage_updated">updated %1$s</string>

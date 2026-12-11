@@ -18,7 +18,6 @@
     <string name="plan_label_rows_produced">rows kept</string>
     <string name="plan_label_filtered">kept by the condition</string>
     <string name="plan_label_cost">cost</string>
-    <string name="plan_label_possible_keys">indexes available</string>
     <string name="plan_condition">Condition</string>
 
     <string name="plan_flag_covering">The index answers this on its own; the table is never read.</string>

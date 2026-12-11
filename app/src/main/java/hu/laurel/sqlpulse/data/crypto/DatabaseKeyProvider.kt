@@ -2,6 +2,7 @@ package hu.laurel.sqlpulse.data.crypto
 
 import android.content.Context
 import android.util.Base64
+import androidx.core.content.edit
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.security.SecureRandom
 import javax.inject.Inject
@@ -30,9 +31,11 @@ class DatabaseKeyProvider @Inject constructor(
         }
         val fresh = ByteArray(PASSPHRASE_BYTES).also { SecureRandom().nextBytes(it) }
         val sealed = crypto.sealWithDeviceKey(fresh)
-        prefs.edit()
-            .putString(KEY_SEALED, Base64.encodeToString(sealed.encode(), Base64.NO_WRAP))
-            .commit()
+        // commit, not apply: the passphrase is used to create the database right after this,
+        // and a key that never reached the disk would leave that database unreadable next time.
+        prefs.edit(commit = true) {
+            putString(KEY_SEALED, Base64.encodeToString(sealed.encode(), Base64.NO_WRAP))
+        }
         return fresh
     }
 

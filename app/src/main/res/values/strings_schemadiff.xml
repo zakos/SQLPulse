@@ -6,8 +6,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="schemadiff_title">Compare schemas</string>
     <string name="schemadiff_swap">Swap sides</string>
-    <string name="schemadiff_connection">Connection</string>
-    <string name="schemadiff_database">Database</string>
     <string name="schemadiff_pick">Choose…</string>
     <string name="schemadiff_no_databases">No database of this connection has been opened on this phone yet.</string>
     <string name="schemadiff_never_listed">This database has never been opened here, so there is nothing stored to compare.</string>

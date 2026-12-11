@@ -1,5 +1,7 @@
 package hu.laurel.sqlpulse.data.schema
 
+import java.util.Locale
+
 /**
  * One reading of the server's status variables.
  *
@@ -213,8 +215,9 @@ object MetricFormat {
     fun rate(value: Double?): String = when {
         value == null -> ABSENT
         value >= 100 -> value.toLong().toString()
-        value >= 10 -> String.format("%.1f", value)
-        else -> String.format("%.2f", value)
+        // The phone's own decimal mark, as it always was; said out loud for lint's sake.
+        value >= 10 -> String.format(Locale.getDefault(), "%.1f", value)
+        else -> String.format(Locale.getDefault(), "%.2f", value)
     }
 
     fun count(value: Long?): String = value?.toString() ?: ABSENT

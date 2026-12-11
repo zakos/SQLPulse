@@ -110,7 +110,6 @@ class PulseViewModel @Inject constructor(
 
     override fun onCleared() {
         stop()
-        super.onCleared()
     }
 
     /**

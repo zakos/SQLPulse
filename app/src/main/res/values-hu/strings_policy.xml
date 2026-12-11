@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <string name="policy_refused_title">Élesként nem menthető</string>
     <string name="policy_unprotected">Éles kapcsolat nem mehet titkosítatlanul. Kapcsold be az SSH alagutat, vagy állíts be a kikapcsolttól eltérő TLS módot.</string>
     <string name="policy_query_timeout_too_long">Éles kapcsolaton egy utasítás legfeljebb %1$d másodpercig futhat; itt %2$d van beállítva.</string>
 

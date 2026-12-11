@@ -2,8 +2,6 @@
 <resources>
     <string name="schemadiff_title">Séma-összehasonlítás</string>
     <string name="schemadiff_swap">Oldalak cseréje</string>
-    <string name="schemadiff_connection">Kapcsolat</string>
-    <string name="schemadiff_database">Adatbázis</string>
     <string name="schemadiff_pick">Válasszon…</string>
     <string name="schemadiff_no_databases">Ennek a kapcsolatnak egyetlen adatbázisát sem nyitották még meg ezen a telefonon.</string>
     <string name="schemadiff_never_listed">Ezt az adatbázist még nem nyitották meg itt, így nincs mentett séma, amit össze lehetne vetni.</string>
