@@ -346,6 +346,10 @@ dependencies {
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
     robolectricAndroidAll(libs.robolectric.android.all)
+    // Compose UI interaction tests on the JVM (ui/flows): Robolectric hosts the composition, the
+    // screens are driven through their controller interfaces with fakes that record each call.
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
     // An SSH server in the test JVM for the tunnel, the host-key pinning and the auth methods.
     testImplementation(libs.sshd.core)
     androidTestImplementation(libs.androidx.junit)

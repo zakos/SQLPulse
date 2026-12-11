@@ -8,6 +8,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -215,6 +217,7 @@ private fun ExportSection(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ImportSection(
     state: BackupUiState,
@@ -296,7 +299,9 @@ private fun ImportSection(
                     style = MaterialTheme.typography.bodySmall,
                     color = semantic.textSecondary,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                // Three "All: …" chips are wider than a phone; a plain Row pushed the last one
+                // off-screen, so it could not be chosen. FlowRow wraps it onto a second line.
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                     MergeResolution.entries.forEach { resolution ->
                         FilterChip(
                             selected = state.defaultResolution == resolution,
@@ -370,12 +375,13 @@ private fun ImportSection(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ConflictRow(decision: MergeDecision, onChoose: (MergeResolution) -> Unit) {
     val semantic = LocalSemanticColors.current
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         Text(decision.sourceName, style = MaterialTheme.typography.bodyMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
             MergeResolution.entries.forEach { resolution ->
                 FilterChip(
                     selected = decision.resolution == resolution,

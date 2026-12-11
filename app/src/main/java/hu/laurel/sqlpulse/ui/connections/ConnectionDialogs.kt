@@ -143,3 +143,39 @@ private fun FingerprintBlock(label: String, value: String, edge: androidx.compos
         MonoBlock(value, edge = edge.copy(alpha = 0.6f))
     }
 }
+
+/**
+ * Asked before a connection is deleted: it takes the saved passwords, the pinned host key, the
+ * history and (for a file) the app's copy with it, and none of that can be brought back.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun ConnectionDeleteDialog(connection: ConnectionEntity, onConfirm: () -> Unit, onCancel: () -> Unit) {
+    BasicAlertDialog(onDismissRequest = onCancel) {
+        ConnectionDeleteCard(
+            name = connection.name,
+            isFile = !DatabaseEngine.fromName(connection.engine).hasServer,
+            onConfirm = onConfirm,
+            onCancel = onCancel,
+        )
+    }
+}
+
+@Composable
+fun ConnectionDeleteCard(name: String, isFile: Boolean, onConfirm: () -> Unit, onCancel: () -> Unit) {
+    DialogCard(danger = true) {
+        DialogHeading(title = stringResource(R.string.connection_delete_title), subtitle = name, danger = true)
+        Text(
+            stringResource(if (isFile) R.string.connection_delete_body_file else R.string.connection_delete_body, name),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        DialogButtons(
+            cancelLabel = stringResource(R.string.cancel),
+            onCancel = onCancel,
+            actionLabel = stringResource(R.string.connection_delete),
+            onAction = onConfirm,
+            enabled = true,
+            danger = true,
+        )
+    }
+}
