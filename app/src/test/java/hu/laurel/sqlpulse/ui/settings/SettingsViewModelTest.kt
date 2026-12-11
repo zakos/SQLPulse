@@ -44,9 +44,10 @@ class SettingsViewModelTest {
             val expected = Settings().copy(
                 defaultRowLimit = 2_000, autoLockMinutes = 15, gridFontScale = 120, theme = ThemePreference.Dark,
                 blockWritesWithoutWhere = false, maxAffectedRows = 50, blockScreenshots = false,
-                launcherShortcuts = true, writeLogDays = vm.settings.value.writeLogDays,
+                launcherShortcuts = true, writeLogDays = 0,
             )
-            awaitUntil(message = "the stored settings") { vm.settings.value == expected }
+            // The write log's retention has no control on this page; another test may have left it anywhere.
+            awaitUntil(message = "the stored settings") { vm.settings.value.copy(writeLogDays = 0) == expected }
 
             vm.setRowLimit(1)
             vm.setAutoLock(500)
