@@ -140,6 +140,8 @@ fun ConnectionListContent(
     actions: ConnectionListActions,
 ) {
     var environmentFilter by rememberSaveable { mutableStateOf<String?>(null) }
+    // Deleting takes the passwords, the pinned host key and the history with it: asked first.
+    var deleting by remember { mutableStateOf<ConnectionEntity?>(null) }
     val listState = rememberLazyListState()
 
     Scaffold(
@@ -251,7 +253,7 @@ fun ConnectionListContent(
                                 onDisconnect = actions.onDisconnect,
                                 onEdit = { actions.onEdit(connection.id) },
                                 onDuplicate = { actions.onDuplicate(connection) },
-                                onDelete = { actions.onDelete(connection) },
+                                onDelete = { deleting = connection },
                             )
                         }
                     }
@@ -264,6 +266,14 @@ fun ConnectionListContent(
                 connection = connection,
                 onConfirm = actions.onConfirmConnect,
                 onCancel = actions.onCancelConnect,
+            )
+        }
+
+        deleting?.let { connection ->
+            ConnectionDeleteDialog(
+                connection = connection,
+                onConfirm = { deleting = null; actions.onDelete(connection) },
+                onCancel = { deleting = null },
             )
         }
 
