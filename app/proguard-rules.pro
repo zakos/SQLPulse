@@ -108,6 +108,8 @@
 -keep class microsoft.sql.** { *; }
 # The CA trust manager the driver loads by name (trustManagerClass) with one String argument.
 -keep class hu.laurel.sqlpulse.data.sql.dialect.VerifyingTrustManager { <init>(java.lang.String); }
+# The same for pgjdbc's verifying TLS modes (sslfactory), with the CA path as its argument.
+-keep class hu.laurel.sqlpulse.data.sql.dialect.PostgresVerifyingSocketFactory { <init>(java.lang.String); }
 -dontwarn com.microsoft.sqlserver.**
 -dontwarn com.microsoft.aad.msal4j.**
 -dontwarn com.azure.**

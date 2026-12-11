@@ -7,6 +7,8 @@ import java.sql.Connection
 import java.sql.Driver
 import java.sql.SQLException
 import java.util.Properties
+import javax.net.ssl.SSLContext
+import org.postgresql.ssl.WrappedFactory
 
 /**
  * Opens a PostgreSQL connection with pgjdbc for a session's pool.
@@ -90,11 +92,38 @@ class PostgresConnector(private val config: JdbcConfig) : EngineConnector {
             SslMode.VERIFY_IDENTITY -> verifying("verify-full", caCertificatePath)
         }
 
+        /**
+         * The verifying modes check the chain with [PostgresVerifyingSocketFactory] rather than
+         * with pgjdbc's own `sslrootcert`: the driver builds that trust manager from
+         * `CertPathTrustManagerParameters`, which Android's platform (Conscrypt) trust manager
+         * factory refuses outright ("ManagerFactoryParameters not supported") — every verifying
+         * connection failed on a phone while passing on a desktop JVM. The host name check of
+         * verify-full stays the driver's, which runs after the handshake whatever the factory.
+         */
         private fun verifying(driverMode: String, caCertificatePath: String?): Map<String, String> {
             require(!caCertificatePath.isNullOrBlank()) { "$driverMode needs a CA certificate" }
-            return mapOf("sslmode" to driverMode, "sslrootcert" to caCertificatePath)
+            return mapOf(
+                "sslmode" to driverMode,
+                "sslfactory" to PostgresVerifyingSocketFactory::class.java.name,
+                "sslfactoryarg" to caCertificatePath,
+            )
         }
 
         private const val MAX_RESULT_BYTES = "67108864"
+    }
+}
+
+/**
+ * The TLS socket factory pgjdbc loads by name (`sslfactory`) for verify-ca and verify-full, with
+ * the CA file's path as its one String argument (`sslfactoryarg`; the class is named in
+ * proguard-rules.pro so R8 keeps the constructor).
+ *
+ * The chain is checked by [VerifyingTrustManager] — the platform's own trust manager over the
+ * imported CA, built from a KeyStore, which every provider accepts — exactly as for SQL Server.
+ */
+class PostgresVerifyingSocketFactory(caCertificatePath: String) : WrappedFactory() {
+    init {
+        val trust = VerifyingTrustManager(VerifyingTrustManager.argument(caPath = caCertificatePath, host = null))
+        factory = SSLContext.getInstance("TLS").apply { init(null, arrayOf(trust), null) }.socketFactory
     }
 }

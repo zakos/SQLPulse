@@ -176,7 +176,9 @@ object SqlFailures {
     private fun byMessage(message: String): SqlFailureKind {
         val text = message.lowercase()
         return when {
-            text.containsAny("ssl", "tls", "certificat", "certpath", "pkix", "trust anchor") ->
+            // pgjdbc's verify-full refusal names neither TLS nor the certificate: "The hostname x
+            // could not be verified by hostnameverifier PgjdbcHostnameVerifier".
+            text.containsAny("ssl", "tls", "certificat", "certpath", "pkix", "trust anchor", "hostnameverifier") ->
                 SqlFailureKind.TLS
 
             text.containsAny("unknownhost", "unknown host", "name or service not known",
