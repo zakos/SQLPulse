@@ -1,32 +1,33 @@
 package hu.laurel.sqlpulse.ui.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -36,8 +37,13 @@ import hu.laurel.sqlpulse.ui.theme.MonoStyles
 import hu.laurel.sqlpulse.ui.theme.Spacing
 
 /**
- * A choice between a few options drawn as the design draws it: a sunken track with the chosen
- * option lifted out of it onto the surface. Radio semantics, so TalkBack reads it as one choice.
+ * A choice between a few options: a connected button group (Material 3 Expressive). The options
+ * sit edge to edge with small inner corners; the chosen one morphs to a pill on the tonal accent,
+ * so which one is on reads from the shape as well as the colour. Radio semantics, so TalkBack
+ * reads it as one choice.
+ *
+ * The labels stay one line: the group is used in narrow forms, where an ellipsis is better than a
+ * second row.
  */
 @Composable
 fun <T> SegmentedChoice(
@@ -48,31 +54,48 @@ fun <T> SegmentedChoice(
     modifier: Modifier = Modifier,
 ) {
     val semantic = LocalSemanticColors.current
+    val colors = ToggleButtonDefaults.colors(
+        // The highest container rather than the raised surface: the group also sits on bottom
+        // sheets, which are the raised surface, and there its segments vanished.
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        contentColor = semantic.textSecondary,
+        checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+        checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+    )
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(semantic.surfaceRaised, RoundedCornerShape(12.dp))
-            .padding(3.dp)
             .selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     ) {
-        options.forEach { option ->
+        options.forEachIndexed { index, option ->
             val on = option == selected
-            Box(
+            ToggleButton(
+                checked = on,
+                // Tapping the chosen option again keeps it chosen: a radio group, not a switch.
+                onCheckedChange = { onSelect(option) },
                 modifier = Modifier
                     .weight(1f)
-                    .height(38.dp)
-                    .clip(RoundedCornerShape(9.dp))
-                    .background(if (on) MaterialTheme.colorScheme.surface else Color.Transparent)
-                    .then(if (on) Modifier.border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(9.dp)) else Modifier)
-                    .selectable(selected = on, role = Role.RadioButton) { onSelect(option) },
-                contentAlignment = Alignment.Center,
+                    .semantics { role = Role.RadioButton },
+                shapes = when {
+                    options.size == 1 -> ToggleButtonDefaults.shapesFor(ToggleButtonDefaults.size)
+                    index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                    index == options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                },
+                colors = colors,
+                // Far tighter than the default 16dp a side: four engine names have to fit a phone.
+                contentPadding = PaddingValues(horizontal = Spacing.xs),
             ) {
+                // The design's small label size: at labelLarge "PostgreSQL" and "SQL Server" no
+                // longer fit a quarter of a phone's width.
                 Text(
                     label(option),
-                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium),
-                    color = if (on) MaterialTheme.colorScheme.onSurface else semantic.textSecondary,
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium,
+                    ),
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -80,8 +103,49 @@ fun <T> SegmentedChoice(
 }
 
 /**
+ * Rows that belong together, as Material 3 Expressive draws a segmented list: one rounded block
+ * whose segments stand [ListItemDefaults.SegmentedGap] apart, the outer corners the card's 16 and
+ * the inner ones small. The gaps do what the hairlines under each row used to, and the block shows
+ * where a group ends without a caption having to.
+ *
+ * Each segment is a column of its own, so a row and the slider under it stay one segment.
+ */
+@Composable
+fun SegmentedGroup(
+    vararg segments: @Composable ColumnScope.() -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.padding(horizontal = Spacing.l),
+        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+    ) {
+        segments.forEachIndexed { index, segment ->
+            Surface(
+                shape = segmentShape(index, segments.size),
+                color = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(content = segment)
+            }
+        }
+    }
+}
+
+private val OuterCorner = 16.dp
+private val InnerCorner = 4.dp
+
+/** The corners of segment [index] of [count]: round where the block ends, small where it joins. */
+private fun segmentShape(index: Int, count: Int) = RoundedCornerShape(
+    topStart = if (index == 0) OuterCorner else InnerCorner,
+    topEnd = if (index == 0) OuterCorner else InnerCorner,
+    bottomStart = if (index == count - 1) OuterCorner else InnerCorner,
+    bottomEnd = if (index == count - 1) OuterCorner else InnerCorner,
+)
+
+/**
  * One line of a settings-style list: a title, an optional line under it, and whatever belongs at
- * the end — a value, a switch, a chevron. Tappable when [onClick] is given; a hairline under it.
+ * the end — a value, a switch, a chevron. Tappable when [onClick] is given. Meant to sit in a
+ * [SegmentedGroup], which separates the rows; it draws no line of its own.
  */
 @Composable
 fun ListRow(
@@ -89,7 +153,6 @@ fun ListRow(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     onClick: (() -> Unit)? = null,
-    divider: Boolean = true,
     trailing: @Composable () -> Unit = {},
 ) {
     val semantic = LocalSemanticColors.current
@@ -111,7 +174,6 @@ fun ListRow(
             }
             trailing()
         }
-        if (divider) HorizontalDivider(color = semantic.hairline)
     }
 }
 

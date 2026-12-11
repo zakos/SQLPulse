@@ -21,12 +21,10 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,6 +36,7 @@ import hu.laurel.sqlpulse.ui.components.RowChevron
 import hu.laurel.sqlpulse.ui.components.RowValue
 import hu.laurel.sqlpulse.ui.components.SectionCaption
 import hu.laurel.sqlpulse.ui.components.SegmentedChoice
+import hu.laurel.sqlpulse.ui.components.SegmentedGroup
 import hu.laurel.sqlpulse.ui.theme.LocalSemanticColors
 import hu.laurel.sqlpulse.ui.theme.MonoStyles
 import hu.laurel.sqlpulse.ui.theme.Spacing
@@ -94,7 +93,8 @@ fun SettingsScreenContent(
         },
     ) { padding ->
         // A list, as settings are everywhere else on the phone: grouped under small captions, each
-        // line a title with its value or switch at the end. Sliders sit under the line they set.
+        // line a title with its value or switch at the end. Sliders sit under the line they set,
+        // in the same segment, so a value and the control that changes it read as one thing.
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -103,137 +103,170 @@ fun SettingsScreenContent(
                 .padding(bottom = Spacing.xl),
         ) {
             Caption(stringResource(R.string.query_title))
-            ListRow(
-                title = stringResource(R.string.settings_default_limit),
-                subtitle = stringResource(R.string.settings_default_limit_note),
-                divider = false,
-            ) { RowValue("${settings.defaultRowLimit}") }
-            RowSlider(
-                value = settings.defaultRowLimit.toFloat(),
-                onValueChange = { viewModel.setRowLimit(it.toInt()) },
-                valueRange = 50f..5000f,
-                steps = 19,
-            )
-            ListRow(
-                title = stringResource(R.string.settings_block_unguarded_writes),
-                onClick = { viewModel.setBlockWritesWithoutWhere(!settings.blockWritesWithoutWhere) },
-            ) {
-                Switch(
-                    checked = settings.blockWritesWithoutWhere,
-                    onCheckedChange = viewModel::setBlockWritesWithoutWhere,
-                )
-            }
-            ListRow(
-                title = stringResource(R.string.settings_max_affected),
-                subtitle = stringResource(R.string.settings_max_affected_note),
-                divider = false,
-            ) {
-                RowValue(
-                    if (settings.maxAffectedRows == 0) {
-                        stringResource(R.string.settings_max_affected_off)
-                    } else {
-                        "${settings.maxAffectedRows}"
-                    },
-                )
-            }
-            RowSlider(
-                value = settings.maxAffectedRows.toFloat(),
-                onValueChange = { viewModel.setMaxAffectedRows(it.toInt()) },
-                valueRange = 0f..5000f,
-                // Steps of 500, so the slider can reach 0 — the way the ceiling is turned off.
-                steps = 9,
+            SegmentedGroup(
+                {
+                    ListRow(
+                        title = stringResource(R.string.settings_default_limit),
+                        subtitle = stringResource(R.string.settings_default_limit_note),
+                    ) { RowValue("${settings.defaultRowLimit}") }
+                    RowSlider(
+                        value = settings.defaultRowLimit.toFloat(),
+                        onValueChange = { viewModel.setRowLimit(it.toInt()) },
+                        valueRange = 50f..5000f,
+                        steps = 19,
+                    )
+                },
+                {
+                    ListRow(
+                        title = stringResource(R.string.settings_block_unguarded_writes),
+                        onClick = { viewModel.setBlockWritesWithoutWhere(!settings.blockWritesWithoutWhere) },
+                    ) {
+                        Switch(
+                            checked = settings.blockWritesWithoutWhere,
+                            onCheckedChange = viewModel::setBlockWritesWithoutWhere,
+                        )
+                    }
+                },
+                {
+                    ListRow(
+                        title = stringResource(R.string.settings_max_affected),
+                        subtitle = stringResource(R.string.settings_max_affected_note),
+                    ) {
+                        RowValue(
+                            if (settings.maxAffectedRows == 0) {
+                                stringResource(R.string.settings_max_affected_off)
+                            } else {
+                                "${settings.maxAffectedRows}"
+                            },
+                        )
+                    }
+                    RowSlider(
+                        value = settings.maxAffectedRows.toFloat(),
+                        onValueChange = { viewModel.setMaxAffectedRows(it.toInt()) },
+                        valueRange = 0f..5000f,
+                        // Steps of 500, so the slider can reach 0 — the way the ceiling is turned off.
+                        steps = 9,
+                    )
+                },
             )
 
             Caption(stringResource(R.string.settings_appearance))
-            Column(
-                modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s),
-                verticalArrangement = Arrangement.spacedBy(Spacing.s),
-            ) {
-                Text(
-                    stringResource(R.string.settings_theme),
-                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
-                )
-                SegmentedChoice(
-                    options = ThemePreference.entries,
-                    selected = settings.theme,
-                    label = { theme ->
-                        stringResource(
-                            when (theme) {
-                                ThemePreference.System -> R.string.settings_theme_system
-                                ThemePreference.Light -> R.string.settings_theme_light
-                                ThemePreference.Dark -> R.string.settings_theme_dark
-                            },
+            SegmentedGroup(
+                {
+                    Column(
+                        modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.s),
+                    ) {
+                        Text(
+                            stringResource(R.string.settings_theme),
+                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
                         )
-                    },
-                    onSelect = viewModel::setTheme,
-                )
-            }
-            ListRow(title = stringResource(R.string.settings_grid_font), divider = false) {
-                RowValue("${settings.gridFontScale}%")
-            }
-            RowSlider(
-                value = settings.gridFontScale.toFloat(),
-                onValueChange = { viewModel.setGridFontScale(it.toInt()) },
-                valueRange = 80f..150f,
-                steps = 13,
-            ) {
-                // Drawn at the size it sets, so the slider shows what it does while it is moved.
-                Text(
-                    text = stringResource(R.string.settings_grid_font_sample),
-                    style = MonoStyles.cell.copy(
-                        fontSize = MonoStyles.cell.fontSize * (settings.gridFontScale / 100f),
-                    ),
-                    color = semantic.textSecondary,
-                )
-            }
+                        SegmentedChoice(
+                            options = ThemePreference.entries,
+                            selected = settings.theme,
+                            label = { theme ->
+                                stringResource(
+                                    when (theme) {
+                                        ThemePreference.System -> R.string.settings_theme_system
+                                        ThemePreference.Light -> R.string.settings_theme_light
+                                        ThemePreference.Dark -> R.string.settings_theme_dark
+                                    },
+                                )
+                            },
+                            onSelect = viewModel::setTheme,
+                        )
+                    }
+                },
+                {
+                    ListRow(title = stringResource(R.string.settings_grid_font)) {
+                        RowValue("${settings.gridFontScale}%")
+                    }
+                    RowSlider(
+                        value = settings.gridFontScale.toFloat(),
+                        onValueChange = { viewModel.setGridFontScale(it.toInt()) },
+                        valueRange = 80f..150f,
+                        steps = 13,
+                    ) {
+                        // Drawn at the size it sets, so the slider shows what it does while it is moved.
+                        Text(
+                            text = stringResource(R.string.settings_grid_font_sample),
+                            style = MonoStyles.cell.copy(
+                                fontSize = MonoStyles.cell.fontSize * (settings.gridFontScale / 100f),
+                            ),
+                            color = semantic.textSecondary,
+                        )
+                    }
+                },
+            )
 
             Caption(stringResource(R.string.settings_security))
-            ListRow(
-                title = stringResource(R.string.settings_auto_lock),
-                subtitle = stringResource(R.string.settings_auto_lock_note),
-                divider = false,
-            ) {
-                val minutes = settings.autoLockMinutes
-                RowValue(pluralStringResource(R.plurals.settings_minutes, minutes, minutes))
-            }
-            RowSlider(
-                value = settings.autoLockMinutes.toFloat(),
-                onValueChange = { viewModel.setAutoLock(it.toInt()) },
-                valueRange = 1f..30f,
-                steps = 28,
+            SegmentedGroup(
+                {
+                    ListRow(
+                        title = stringResource(R.string.settings_auto_lock),
+                        subtitle = stringResource(R.string.settings_auto_lock_note),
+                    ) {
+                        val minutes = settings.autoLockMinutes
+                        RowValue(pluralStringResource(R.plurals.settings_minutes, minutes, minutes))
+                    }
+                    RowSlider(
+                        value = settings.autoLockMinutes.toFloat(),
+                        onValueChange = { viewModel.setAutoLock(it.toInt()) },
+                        valueRange = 1f..30f,
+                        steps = 28,
+                    )
+                },
+                {
+                    ListRow(
+                        title = stringResource(R.string.settings_block_screenshots),
+                        subtitle = stringResource(R.string.settings_block_screenshots_note),
+                        onClick = { viewModel.setBlockScreenshots(!settings.blockScreenshots) },
+                    ) {
+                        Switch(checked = settings.blockScreenshots, onCheckedChange = viewModel::setBlockScreenshots)
+                    }
+                },
+                {
+                    ListRow(
+                        title = stringResource(R.string.settings_launcher_shortcuts),
+                        subtitle = stringResource(R.string.settings_launcher_shortcuts_note),
+                        onClick = { viewModel.setLauncherShortcuts(!settings.launcherShortcuts) },
+                    ) {
+                        Switch(checked = settings.launcherShortcuts, onCheckedChange = viewModel::setLauncherShortcuts)
+                    }
+                },
             )
-            ListRow(
-                title = stringResource(R.string.settings_block_screenshots),
-                subtitle = stringResource(R.string.settings_block_screenshots_note),
-                onClick = { viewModel.setBlockScreenshots(!settings.blockScreenshots) },
-            ) {
-                Switch(checked = settings.blockScreenshots, onCheckedChange = viewModel::setBlockScreenshots)
-            }
-            ListRow(
-                title = stringResource(R.string.settings_launcher_shortcuts),
-                subtitle = stringResource(R.string.settings_launcher_shortcuts_note),
-                onClick = { viewModel.setLauncherShortcuts(!settings.launcherShortcuts) },
-            ) {
-                Switch(checked = settings.launcherShortcuts, onCheckedChange = viewModel::setLauncherShortcuts)
-            }
-            ListRow(
-                title = stringResource(R.string.settings_manage_keys),
-                onClick = onOpenKeyStore,
-            ) { RowChevron() }
-            ListRow(
-                title = stringResource(R.string.settings_open_backup),
-                onClick = onOpenBackup,
-            ) { RowChevron() }
-            ListRow(
-                title = stringResource(R.string.writelog_open),
-                subtitle = stringResource(R.string.writelog_open_note),
-                onClick = onOpenWriteLog,
-            ) { RowChevron() }
-            ListRow(
-                title = stringResource(R.string.keybar_title),
-                subtitle = stringResource(R.string.keybar_open_note),
-                onClick = onOpenKeyBar,
-            ) { RowChevron() }
+
+            // The screens that open from here are a group of their own: rows that lead somewhere,
+            // apart from the rows that change something in place.
+            SegmentedGroup(
+                {
+                    ListRow(
+                        title = stringResource(R.string.settings_manage_keys),
+                        onClick = onOpenKeyStore,
+                    ) { RowChevron() }
+                },
+                {
+                    ListRow(
+                        title = stringResource(R.string.settings_open_backup),
+                        onClick = onOpenBackup,
+                    ) { RowChevron() }
+                },
+                {
+                    ListRow(
+                        title = stringResource(R.string.writelog_open),
+                        subtitle = stringResource(R.string.writelog_open_note),
+                        onClick = onOpenWriteLog,
+                    ) { RowChevron() }
+                },
+                {
+                    ListRow(
+                        title = stringResource(R.string.keybar_title),
+                        subtitle = stringResource(R.string.keybar_open_note),
+                        onClick = onOpenKeyBar,
+                    ) { RowChevron() }
+                },
+                modifier = Modifier.padding(top = Spacing.l),
+            )
 
             Text(
                 text = "SQLPulse ${BuildConfig.VERSION_NAME}",
@@ -259,17 +292,9 @@ private fun RowSlider(
     steps: Int,
     below: @Composable () -> Unit = {},
 ) {
-    val hairline = LocalSemanticColors.current.hairline
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .drawBehind {
-                drawRect(
-                    hairline,
-                    topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - 1.dp.toPx()),
-                    size = size.copy(height = 1.dp.toPx()),
-                )
-            }
             .padding(start = Spacing.l, end = Spacing.l, bottom = Spacing.m),
     ) {
         val state = remember(valueRange, steps) { SliderState(value, steps, valueRange) }
