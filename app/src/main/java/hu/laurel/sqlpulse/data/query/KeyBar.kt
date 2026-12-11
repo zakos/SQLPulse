@@ -179,7 +179,7 @@ object KeyInsertion {
             key in SPACED_BEFORE_ONLY -> {
                 // A parameter marker or a wildcard right after a word or bracket needs the gap;
                 // after an operator or a comma the previous key already left one.
-                leading = if (needsGapBefore && (lastChar!!.isLetterOrDigit() || lastChar == ')')) " " else ""
+                leading = if (needsGapBefore && (lastChar.isLetterOrDigit() || lastChar == ')')) " " else ""
                 trailing = ""
             }
             else -> {

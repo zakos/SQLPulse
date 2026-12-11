@@ -28,7 +28,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -55,10 +57,10 @@ import hu.laurel.sqlpulse.data.snapshot.ResultDiff
 import hu.laurel.sqlpulse.data.snapshot.RowChangeKind
 import hu.laurel.sqlpulse.data.snapshot.RowDiff
 import hu.laurel.sqlpulse.data.snapshot.SnapshotOrigin
-import hu.laurel.sqlpulse.data.connection.ConnectionEnvironment
 import hu.laurel.sqlpulse.data.sql.CellValue
 import hu.laurel.sqlpulse.ui.components.ColorRail
 import hu.laurel.sqlpulse.ui.components.InfoBadge
+import hu.laurel.sqlpulse.ui.components.color
 import hu.laurel.sqlpulse.ui.connections.shortLabel
 import hu.laurel.sqlpulse.ui.grid.asText
 import hu.laurel.sqlpulse.ui.theme.ConnectionColor
@@ -66,9 +68,8 @@ import hu.laurel.sqlpulse.ui.theme.LocalSemanticColors
 import hu.laurel.sqlpulse.ui.theme.MonoStyles
 import hu.laurel.sqlpulse.ui.theme.Shapes
 import hu.laurel.sqlpulse.ui.theme.Spacing
-import androidx.compose.ui.platform.LocalConfiguration
 import hu.laurel.sqlpulse.data.snapshot.SnapshotLabels
-import java.util.Locale
+import hu.laurel.sqlpulse.ui.appLocale
 
 /**
  * The time machine's answer, as a sheet over the result it is about.
@@ -92,7 +93,7 @@ fun SnapshotSheet(
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(),
+        sheetState = rememberBottomSheetState(SheetValue.Hidden),
         shape = Shapes.sheet,
     ) {
         Column(
@@ -141,13 +142,13 @@ internal fun OutcomeBody(outcome: ComparisonOutcome, onPickKey: ((List<String>) 
 internal fun DiffBody(diff: ResultDiff, onPickKey: ((List<String>) -> Unit)? = null) {
     val semantic = LocalSemanticColors.current
     // The app's language, not the JVM's: Hungarian shows 14:05:09, not 2:05:09 PM.
-    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val locale = appLocale()
     fun time(millis: Long) = SnapshotLabels.clock(millis, locale, withSeconds = true)
     val before = diff.beforeOrigin
     val after = diff.afterOrigin
     val cross = diff.crossConnection && before != null && after != null
 
-    if (cross && before != null && after != null) {
+    if (cross) {
         // Two sides, each with its own connection colour: which database a row came from is the
         // one thing that must never be a guess when one of them is production.
         SideCard("A", before, diff.beforeRowCount, time(diff.takenAt))
@@ -254,14 +255,6 @@ internal fun DiffBody(diff: ResultDiff, onPickKey: ((List<String>) -> Unit)? = n
 private fun sideColor(origin: SnapshotOrigin?, fallback: Color): Color =
     origin?.colorName?.let { ConnectionColor.fromName(it).value } ?: fallback
 
-@Composable
-private fun environmentColor(environment: ConnectionEnvironment): Color? = when (environment) {
-    ConnectionEnvironment.DEVELOPMENT -> MaterialTheme.colorScheme.primary
-    ConnectionEnvironment.TEST -> LocalSemanticColors.current.warning
-    ConnectionEnvironment.PRODUCTION -> LocalSemanticColors.current.production
-    ConnectionEnvironment.UNSET -> null
-}
-
 /** One side of a cross-connection comparison: letter, connection, environment, database, rows, time. */
 @Composable
 private fun SideCard(letter: String, origin: SnapshotOrigin, rows: Int, time: String) {
@@ -290,14 +283,14 @@ private fun SideCard(letter: String, origin: SnapshotOrigin, rows: Int, time: St
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
-                environmentColor(origin.environment)?.let {
+                origin.environment.color()?.let {
                     InfoBadge(stringResource(origin.environment.shortLabel()), it)
                 }
             }
             Text(
                 text = listOfNotNull(
                     origin.database?.takeIf { it.isNotBlank() },
-                    stringResource(R.string.datacompare_rows, rows),
+                    pluralStringResource(R.plurals.datacompare_rows, rows, rows),
                     time,
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,

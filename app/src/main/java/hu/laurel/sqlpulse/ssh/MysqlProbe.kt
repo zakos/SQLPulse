@@ -54,7 +54,14 @@ object MysqlProbe {
 
             val end = payload.indexOfFirst(1) { it == 0.toByte() }
             if (end <= 1) throw ProbeFailed("malformed handshake")
-            return String(payload, 1, end - 1, Charsets.UTF_8)
+            val version = String(payload, 1, end - 1, Charsets.UTF_8)
+            // MariaDB announces itself as "5.5.5-10.11.6-MariaDB" so that old clients' version
+            // checks pass; the prefix is not its version, and showing it reads as a MySQL 5.5.
+            return if (version.startsWith(MARIADB_PREFIX) && version.contains("MariaDB", ignoreCase = true)) {
+                version.removePrefix(MARIADB_PREFIX)
+            } else {
+                version
+            }
         }
     }
 
@@ -66,4 +73,5 @@ object MysqlProbe {
     private const val PROTOCOL_V10 = 10
     private const val ERROR_PACKET = 0xFF
     private const val MAX_HANDSHAKE_BYTES = 1024
+    private const val MARIADB_PREFIX = "5.5.5-"
 }

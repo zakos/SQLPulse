@@ -2,6 +2,7 @@ package hu.laurel.sqlpulse.data.export
 
 import hu.laurel.sqlpulse.data.sql.ResultTable
 import hu.laurel.sqlpulse.data.sql.SqlGuards
+import hu.laurel.sqlpulse.data.sql.SqlScript
 import hu.laurel.sqlpulse.data.sql.StatementKind
 import hu.laurel.sqlpulse.data.sql.dialect.MySqlDialect
 import hu.laurel.sqlpulse.data.sql.dialect.SqlDialect
@@ -56,6 +57,8 @@ object FullExport {
     }
 
     fun isRerunnableRead(sql: String, dialect: SqlDialect): Boolean {
+        // A second statement behind the first would run too, unseen by the classification.
+        if (SqlScript.split(sql, dialect.grammar).size > 1) return false
         if (dialect.classify(sql) != StatementKind.READ) return false
         val stripped = SqlGuards.strip(sql, dialect.grammar)
         // MySQL's dialect does not flag EXPLAIN as a plan request, so the word is checked here too:

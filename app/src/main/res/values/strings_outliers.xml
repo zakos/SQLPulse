@@ -10,12 +10,18 @@
     </plurals>
     <string name="outliers_none">No outliers</string>
     <string name="outliers_fences">Fences %1$s … %2$s</string>
-    <string name="outliers_not_enough">Only %1$d values: at least 4 are needed to judge outliers.</string>
+    <plurals name="outliers_not_enough">
+        <item quantity="one">Only %1$d value: at least 4 are needed to judge outliers.</item>
+        <item quantity="other">Only %1$d values: at least 4 are needed to judge outliers.</item>
+    </plurals>
     <string name="outliers_row">Row %1$d</string>
     <string name="outliers_rule_both">IQR + z</string>
     <string name="outliers_rule_iqr">IQR</string>
     <string name="outliers_rule_z">robust z</string>
-    <string name="outliers_more">… and %1$d more (Copy all includes them)</string>
+    <plurals name="outliers_more">
+        <item quantity="one">… and %1$d more (Copy all includes it)</item>
+        <item quantity="other">… and %1$d more (Copy all includes them)</item>
+    </plurals>
     <string name="outliers_copy_all">Copy all</string>
     <string name="outliers_highlight">Highlight outliers in the grid</string>
     <plurals name="chart_outliers">

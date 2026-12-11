@@ -7,7 +7,10 @@
     <string name="dbsearch_mode_contains">Contains</string>
     <string name="dbsearch_mode_exact">Exact</string>
     <string name="dbsearch_tables_all">All tables</string>
-    <string name="dbsearch_tables_limit">%1$d tables</string>
+    <plurals name="dbsearch_tables_limit">
+        <item quantity="one">%1$d table</item>
+        <item quantity="other">%1$d tables</item>
+    </plurals>
     <string name="dbsearch_skip_large">Skip big tables</string>
     <string name="dbsearch_start">Search</string>
     <string name="dbsearch_stop">Stop</string>
@@ -19,10 +22,19 @@
     <string name="dbsearch_summary">%1$d rows in %2$d tables</string>
     <string name="dbsearch_summary_none">Nothing found</string>
     <string name="dbsearch_none_body">No searched column of any table holds this value. Try \"Contains\", or a shorter part of it.</string>
-    <string name="dbsearch_not_searched">%1$d tables were left out by the table limit or because they are big.</string>
-    <string name="dbsearch_skipped_title">%1$d tables could not be read</string>
+    <plurals name="dbsearch_not_searched">
+        <item quantity="one">%1$d table was left out by the table limit or because it is big.</item>
+        <item quantity="other">%1$d tables were left out by the table limit or because they are big.</item>
+    </plurals>
+    <plurals name="dbsearch_skipped_title">
+        <item quantity="one">%1$d table could not be read</item>
+        <item quantity="other">%1$d tables could not be read</item>
+    </plurals>
     <string name="dbsearch_capped">first %1$d</string>
-    <string name="dbsearch_rows_in_table">%1$d rows</string>
+    <plurals name="dbsearch_rows_in_table">
+        <item quantity="one">%1$d row</item>
+        <item quantity="other">%1$d rows</item>
+    </plurals>
     <string name="dbsearch_no_session_title">No live connection</string>
     <string name="dbsearch_no_session">The connection was lost during the search.</string>
     <string name="dbsearch_idle_title">Find where a value lives</string>

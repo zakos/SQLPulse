@@ -14,7 +14,10 @@
     <string name="writelog_source_undo">Visszavonás</string>
     <string name="writelog_outcome_ok">Rendben</string>
     <string name="writelog_outcome_failed">Sikertelen</string>
-    <string name="writelog_rows">%1$d sor</string>
+    <plurals name="writelog_rows">
+        <item quantity="one">%1$d sor</item>
+        <item quantity="other">%1$d sor</item>
+    </plurals>
     <string name="writelog_rows_one">1 sor</string>
     <string name="writelog_rows_unknown">nincs darabszám</string>
     <string name="writelog_in_transaction">Tranzakcióban</string>
@@ -34,11 +37,17 @@
     <string name="writelog_export_failed">A naplót nem sikerült exportálni.</string>
     <string name="writelog_clear">Napló törlése</string>
     <string name="writelog_clear_title">Törlöd az írási naplót?</string>
-    <string name="writelog_clear_subtitle">%1$d bejegyzés</string>
+    <plurals name="writelog_clear_subtitle">
+        <item quantity="one">%1$d bejegyzés</item>
+        <item quantity="other">%1$d bejegyzés</item>
+    </plurals>
     <string name="writelog_clear_body">Minden bejegyzés törlődik erről a telefonról. A szervereken végzett írásokhoz ez nem nyúl, és a napló nem állítható vissza. A már megosztott exportok ott maradnak, ahová küldted őket.</string>
     <string name="writelog_clear_confirm">Mindet törlöm</string>
     <string name="writelog_keep_title">Megőrzés</string>
-    <string name="writelog_keep_days">%1$d nap</string>
+    <plurals name="writelog_keep_days">
+        <item quantity="one">%1$d nap</item>
+        <item quantity="other">%1$d nap</item>
+    </plurals>
     <string name="writelog_keep_note">A régebbi bejegyzések a következő írás naplózásakor törlődnek. Így is legfeljebb 5000 bejegyzés marad meg. A mentés nem tartalmazza a naplót.</string>
     <string name="writelog_values_note">Az utasítások a beírt értékekkel együtt kerülnek a naplóba, ezért a napló tartalmazhatja a kiírt adatokat.</string>
 </resources>

@@ -15,7 +15,7 @@ közvetlenül megy, lehet sima vagy TLS-es. Motor-réteg: `data/sql/dialect/` (`
 
 ## Méret
 
-- ~28 800 sor főkód (`app/src/main`), ~8 200 sor teszt (`app/src/test`, `app/src/androidTest`)
+- ~58 000 sor főkód (`app/src/main`), ~43 000 sor teszt (`app/src/test`, `app/src/androidTest`)
 - Egyetlen Gradle modul: `:app`
 - Szövegek angolul (`res/values/`) és magyarul (`res/values-hu/`), témánként külön `strings_*.xml`
 
@@ -23,16 +23,16 @@ közvetlenül megy, lehet sima vagy TLS-es. Motor-réteg: `data/sql/dialect/` (`
 
 | Réteg | Eszköz (verziók: `gradle/libs.versions.toml`) |
 | --- | --- |
-| Build | AGP 8.7.3, Kotlin 2.0.21, KSP, compileSdk/targetSdk 35, minSdk 28, JDK 17 |
-| UI | Jetpack Compose (BOM 2024.12.01), Material3, Navigation Compose |
-| DI | Hilt 2.52 |
-| Helyi adatbázis | Room 2.6.1 + SQLCipher 4.6.1 (titkosított), séma verzió **12** |
+| Build | Gradle 9.9, AGP 9.5 (beépített Kotlin) + Kotlin 2.3, KSP2, compileSdk 37.1, targetSdk 36, minSdk 28, JDK 17+ |
+| UI | Jetpack Compose (BOM 2026.12.00, Compose 1.13), **Material3 1.5.0 Expressive**, Navigation Compose 2.10 |
+| DI | Hilt 2.61 (`hiltViewModel` a `hilt-lifecycle-viewmodel-compose`-ból) |
+| Helyi adatbázis | Room 2.8.5 + SQLCipher 4.21.0 (titkosított), séma verzió **12** |
 | Beállítások | DataStore Preferences |
 | SSH | sshj 0.38.0 (+ BouncyCastle, EdDSA) |
 | MySQL | MariaDB Connector/J 3.4.1; régi (< MySQL 5.5.3) szerverre automatikusan MySQL Connector/J 5.1.49 |
 | Más motorok | pgjdbc 42.7.x (PostgreSQL ≥ 12), mssql-jdbc 13.x jre8 (SQL Server/Azure SQL), sqlite-jdbc 3.5x (natív libek az APK-ban) |
 | Biztonság | Android Keystore (AES-256-GCM), BiometricPrompt |
-| Teszt | JUnit4, MockK, coroutines-test, sqlite-jdbc (migrációs teszt), Compose UI test |
+| Teszt | JUnit4, MockK, coroutines-test, Robolectric (Room, DataStore, Compose UI), Apache MINA SSHD (beágyazott SSH), sqlite-jdbc, Paparazzi 2 |
 
 ## Könyvtárszerkezet (`app/src/main/java/hu/laurel/sqlpulse/`)
 
@@ -76,12 +76,17 @@ data/
   diagnostics/ DiagnosticsReport (titokmentes hibajelentés)
   settings/    SettingsRepository
 ui/            Compose képernyők; navigáció: ui/SqlPulseApp.kt
-  connections/ lista + szerkesztő      keys/     kulcstár
-  query/       SQL szerkesztő, fülek, kiegészítés, billentyűparancsok (legnagyobb fájlok)
-  grid/        eredménytábla, szűrő, szerkesztő dialógusok, lapok
-  schema/      sémaböngésző + tábla részletek   map/  séma-térkép
-  server/      futó lekérdezések, KILL          pulse/ élő metrikák
-  schemadiff/  séma-összehasonlítás            search/ keresés az adatbázisban
+  connections/ lista (+ConnectionCard, ConnectionDialogs) + szerkesztő (ConnectionEditorSections,
+               ConnectionSshSection, ConnectionFileSection, TlsSection)      keys/  kulcstár
+  query/       SQL szerkesztő: QueryEditorScreen (váz) + ScreenState (billentyűk), EditorPane,
+               OutputPane, Dialogs, TabBar, SqlEditorField; ViewModel → QueryEditorStore-on
+               osztozó segédek: QueryRunner, QuerySuggestions, QueryExports, QuerySnapshots,
+               QueryDraftKeeper; állapot: QueryEditorState
+  grid/        eredménytábla, szűrő, szerkesztő dialógusok, lapok (Sheets, LinkWalkSheet, ColumnStatsSheet)
+  schema/      sémaböngésző (+SchemaBrowserRows, SchemaCacheMarker) + tábla (TableDetailScreen/Tabs/
+               Overlays, TableStructureRows; ViewModel + TableRowWalk, TableDetailState)   map/ séma-térkép
+  server/      futó lekérdezések, KILL (+ServerDialogs, ServerProcessCards, ServerLabels)   pulse/ metrikák
+  schemadiff/  séma-összehasonlítás (+SchemaDiffSides, SchemaDiffResults)   search/ keresés az adatbázisban
   storage/     Tárhely (méretek, indexek)      writelog/ írási napló
   alerts/      riasztás-szabályok lapja (Pulzus fejléc harang)
   handoff/     EditorHandoff/TableFilterHandoff (SQL → szerkesztő új fül, szűrő → tábla; egyszer fogyasztva)
@@ -109,7 +114,19 @@ CONNECTIONS → EDITOR, KEYS, SERVER, PULSE, BACKUP, MAP, SETTINGS → WRITE_LOG
 
 ## Tesztek és CI
 
-- Unit tesztek: `app/src/test/...` — `./gradlew testDebugUnitTest`
+- Unit tesztek: `app/src/test/...` — `./gradlew testDebugUnitTest` (2325 teszt). Rétegek:
+  adat/SSH (Robolectric: Room DAO-k, DataStore; beágyazott SSH-szerver: `testing/EmbeddedSshServer`),
+  ViewModel-tesztek (`ui/<funkció>/…ViewModelTest`, valódi SQLite-fájl munkamenettel:
+  `testing/LiveSqlite.kt`, `testing/ViewModels.kt`), kattintásos képernyőtesztek (`ui/flows/`,
+  Robolectric + `createComposeRule`, alaposztály `FlowTest`, hamis controllerek `ui/flows/fakes/`;
+  szöveg/contentDescription alapján keresnek, testTag nincs), képernyőképek (`ui/screenshots/`).
+- Robolectric SQLite: alapból LEGACY mód (`robolectric.properties`) — a natív SQLite összeakad a
+  Paparazzival egy JVM-ben. A `RoomMigrationTest`-nek NATIVE kell → külön task:
+  `testDebugNativeSqliteUnitTest` (a `testDebugUnitTest` függ tőle).
+- `verifyPaparazziDebug` hasonlítja a képernyőképeket; a sima `testDebugUnitTest` nem (a CI sem).
+- Dialógusablakban lévő szövegmezőt a Robolectric nem tud kezelni → ezeket a `…Card`-on át teszteljük.
+- `kotlinx-coroutines-test` 1.11 `runTest` a végén lefuttatja az ütemezőt: végtelen `viewModelScope`
+  ciklust (Pulzus) a teszt végén le kell állítani, különben a teszt-JVM kifut a memóriából.
 - Integrációs tesztek: `integration/` csomag (MySQL/MariaDB, `postgres/`, `sqlserver/`, `sqlite/`) —
   **csak helyben** futnak (env nélkül kihagyják magukat), CI-ban nem.
 - Instrumentált UI tesztek: `app/src/androidTest/` (CI nincs hozzá, csak kézzel/emulátoron)
@@ -163,7 +180,24 @@ CONNECTIONS → EDITOR, KEYS, SERVER, PULSE, BACKUP, MAP, SETTINGS → WRITE_LOG
   mert a Paparazzi az igazi Dialog-ablakot nem kapja el.
 - Közös komponensek (`ui/components/Components.kt`): `StepIndicator` (összekötött, pipás lépések),
   `ColorRail` (teljes magasság, `IntrinsicSize.Min` sor kell hozzá), `InfoBadge`, `SectionCaption`.
+  Továbbá: `BackButton` (minden fejléc vissza-gombja), `PasswordField` (az egyetlen maszkolt mező),
+  SQL-színezés: `ui/query/SqlSyntax.kt` → `rememberSqlHighlighting().annotate(sql)`.
 - Új szövegek: `res/values*/strings_design.xml` (angol + magyar).
+- **Material 3 Expressive** (material3 1.5.0, 2026-12): `MaterialExpressiveTheme` +
+  `MotionScheme.expressive()`, a színek/betűk/formák a sajátjaink. Expresszív formák: largeIncreased 20,
+  extraLargeIncreased 28, extraExtraLarge 32; a `small` teljes kör marad a chipek miatt, ezért a
+  nyomásra formát váltó gombok formáit kézzel adjuk meg. Közös darabok: `ui/components/Expressive.kt` —
+  `WaitIndicator`/`PageWaitIndicator` (LoadingIndicator; határozatlan várakozás), `ProgressStrip`
+  (hullámos lineáris; `progress` = határozott), `ToggleIconButton` (panel be/ki: kör → lekerekített
+  négyzet), `PrimaryExtendedFab` + `rememberFabExpanded` (Medium extended FAB, görgetéskor ikonná
+  csukódik; a listának 112 dp alsó helyet kell hagynia), `AppMenu`/`AppMenuItem` (DropdownMenuPopup +
+  csoport; `AppMenuGroup` a Paparazzinak), `barEnter()`/`barExit()` (oszlopon belül nyíló sávok a
+  motion scheme rugóival). `SegmentedChoice` (`Controls.kt`) = összekötött `ToggleButton`-csoport;
+  `SegmentedGroup` + `ListRow` = szegmentált lista (Beállítások). Futtatás: `SplitButtonLayout`
+  (a ritkább műveletek a nyíl-fél menüjében). Fejléc-alcím: a 1.5.0 `TopAppBar(subtitle = …)`
+  (a `ConnectionTitle` marad). Képernyők közti váltás: shared-axis csúsztatás a `NavHost`-on
+  (prediktív vissza; `enableOnBackInvokedCallback`). Ne használj közvetlenül `DropdownMenu`-t,
+  `CircularProgressIndicator`-t vagy `LinearProgressIndicator`-t. Képek: `ExpressiveShots`.
 - Ikon: `drawable/ic_launcher_{background,foreground,monochrome}.xml`, `ic_stat_pulse.xml`.
 - Helyi build: ebben a környezetben VAN Android SDK (`/opt/android-sdk`). A Maven Central 429-cel
   válaszol a Gradle-nek, ezért a `~/.gradle/init.d/mirror.gradle.kts` (csak helyi, nincs a repóban)
@@ -174,6 +208,8 @@ CONNECTIONS → EDITOR, KEYS, SERVER, PULSE, BACKUP, MAP, SETTINGS → WRITE_LOG
   eszköz: 390×844 dp @2× (`DesignPhone`), magyar locale. Minden képernyőnek van `…Content(…, viewModel: XController)`
   változata; a ViewModel implementálja az interfészt, a teszt hamis controllerrel rajzol.
   A lint a tesztforrásokat kihagyja (`ignoreTestSources`), mert a Paparazzi layoutlibje mellett összeomlik rajtuk.
+  Figyelem: a sima `testDebugUnitTest` csak rajzol, NEM hasonlít; összevetés: `cleanTestDebugUnitTest
+  verifyPaparazziDebug`. A layoutlib (API 37) nem tudja kirajzolni az `OutlinedSecureTextField`-et.
 - **APK helyben** (a debug APK ~94 MB, a fájlküldés korlátja 30 MB): `assembleRelease` (R8, aláíratlan)
   → `zip -d … 'lib/x86/*' 'lib/x86_64/*'` → `zipalign -p 4` → `apksigner sign` egy scratchpadban
   generált próbakulccsal → ~20 MB. A próbakulcs nem a CI kulcsa, ezért ez az APK nem frissít
@@ -268,6 +304,33 @@ CONNECTIONS → EDITOR, KEYS, SERVER, PULSE, BACKUP, MAP, SETTINGS → WRITE_LOG
 
 - 2026-10-04: Licenc: Apache-2.0 a felhasználó nevével; `NOTICE`, `THIRD_PARTY_NOTICES.md`, README-jelvény.
 
+- 2026-12-11: Eszközlánc: Material3 1.5.0 → Compose BOM 2026.12.00, AGP 9.5, Kotlin 2.3, Gradle 9.9,
+  compileSdk 37.1, targetSdk 36, Hilt 2.61, Room 2.8.5, SQLCipher 4.21. Locale: `LocalLocale`.
+  `appVersion = "0.3.0"` (PR #6 → stabil `v0.3.0` kiadás).
+- 2026-12-11: Belső refaktor: 0 Kotlin-figyelmeztetés; nagy fájlok szétbontva (QueryEditorScreen
+  1930→231, QueryEditorViewModel 1568→727 + `QueryRunner/QuerySuggestions/QueryExports/QuerySnapshots/
+  QueryDraftKeeper`, ConnectionEditor, TableDetail, …); közös `BackButton`, `PasswordField`,
+  `SqlHighlighting`; 34 szöveg `<plurals>`.
+- 2026-12-11: Külső refaktor: Material 3 Expressive (material3 1.5.0) a saját arculattal — expresszív
+  téma és mozgás, LoadingIndicator/hullámos haladásjelző, összekötött gombcsoportok, osztott
+  futtatógomb, Medium FAB, szegmentált Beállítások, expresszív menük, fejléc-alcím, prediktív vissza.
+  Mellékesen javítva: a nyitott tranzakció sávjában a szöveg betűnként tördelt. Részletek: „Látványterv
+  a kódban”.
+- 2026-12-11: „Minden funkció tesztelése” (4 subagent): 1728 → 2325 teszt; integrációs csomag zöld
+  MySQL 8.0.46 (+replika), MariaDB 10.11, PG 16 (TLS, pg_stat_statements), SQL Server 2022 (TLS) és
+  SQLite ellen. Talált és javított hibák: **több utasításos szöveg (`SELECT 1; DROP …`) átjutott a
+  csak-olvasás/éles írászár/írási napló őrön** (PG és MSSQL le is futtatta) → `QueryExecutor` egyszerre
+  egy utasítást enged; RSA/ECDSA SSH-kulcs nem lépett be mai OpenSSH-ra (`DefaultConfig`); PG
+  tanúsítvány-ellenőrzés Android-providereken; elutasított jelszó kulcshibának látszott; MariaDB
+  „5.5.5-” előtag; OpenSSH-DSA kulcs felismerése; BOM-os CSV; séma-cache: táblalista előtt mentett
+  szerkezet elveszett; Pulzus szerver-újraindulás után egy intervallummal később mutatott arányt;
+  gombsor-beállítás gyors koppintásnál visszalépett; kapcsolat törlése megerősítés nélkül; sorlap csak
+  a sor szélén nyílt; mentés-ütközés 3. választása lelógott; sorlimit-csúszka 247,5-ös lépésekkel
+  (nem lehetett 500-ra visszaállni); gombsor-kapcsolók címke nélkül (TalkBack).
+  Nyitott: `LabeledField` címke nincs a mezőhöz kötve; térkép-dobozok akadálymentes címke nélkül;
+  színválasztó leírása angol enum-név; navigációs teszt a teljes Hilt-gráf miatt nincs; készüléken
+  nézendő: menü-popupok, osztott gomb, FAB összecsukás, prediktív vissza, targetSdk 36 viselkedés.
+
 ## Javasolt következő fejlesztések (2026-10-02)
 
 A. Megbízhatóság (ajánlott első):
@@ -333,10 +396,10 @@ A `docs/roadmap.md` „Ami ezután jön” szakasza alapján:
       pillanatfelvétel-sor nem írja ki, melyik kapcsolatról való; az időbélyeg a JVM locale-t követi.
 - [ ] **Éles próba minden képernyőn** — eddig csak a kapcsolat, a legacy driver ág és az SSH ág
       van valódi szerveren kipróbálva.
-- [x] **Új ikon beépítése** — adaptív ikon (`mipmap-anydpi-v26`), monochrome réteg, értesítés ikon.
+- [x] **Új ikon beépítése** — adaptív ikon (`mipmap-anydpi`), monochrome réteg, értesítés ikon.
 - [x] Látványterv beépítése (ld. lent).
 - [x] Terv és kód maradék eltérései (kiegészítés, CSV párosítás, teljes export, dialógusok).
       Marad: a táblagépes nézet a meglévő kéthasábos elrendezés.
 - [ ] Készüléken megnézni: betűk, ikon a különböző launcherekben, világos téma kontrasztja.
-- [ ] (Megfigyelés) `ui/query/QueryEditorScreen.kt` (~1500 sor) és `QueryEditorViewModel.kt`
-      (~1200 sor) nagyok — esetleges szétbontás jelölt, ha hozzányúlunk.
+- [x] (Megfigyelés) A nagy UI-fájlok (QueryEditorScreen/ViewModel, ConnectionEditor, TableDetail,
+      ConnectionList, SchemaBrowser, SchemaDiff, Sheets, Server) szétbontva (2026-12).

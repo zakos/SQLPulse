@@ -2,9 +2,15 @@
 <resources>
     <string name="write_confirm_title">Lefusson ez az írás?</string>
     <string name="write_confirm_run">Futtatás</string>
-    <string name="write_confirm_rows">Körülbelül %1$d sor változik meg.</string>
+    <plurals name="write_confirm_rows">
+        <item quantity="one">Körülbelül %1$d sor változik meg.</item>
+        <item quantity="other">Körülbelül %1$d sor változik meg.</item>
+    </plurals>
     <string name="write_confirm_rows_unknown">Nem sikerült kiszámolni, hány sort érint.</string>
-    <string name="write_confirm_over_limit">Ez több a megengedett %1$d sornál. Szűkítsd a WHERE feltételt, vagy emeld meg a korlátot a Beállításokban.</string>
+    <plurals name="write_confirm_over_limit">
+        <item quantity="one">Ez több a megengedett %1$d sornál. Szűkítsd a WHERE feltételt, vagy emeld meg a korlátot a Beállításokban.</item>
+        <item quantity="other">Ez több a megengedett %1$d sornál. Szűkítsd a WHERE feltételt, vagy emeld meg a korlátot a Beállításokban.</item>
+    </plurals>
     <string name="write_confirm_type_database">Írd be a megerősítéshez: „%1$s”</string>
 
     <string name="settings_max_affected">Egyszerre módosítható sorok száma</string>

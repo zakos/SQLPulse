@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Code
@@ -35,16 +34,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import hu.laurel.sqlpulse.R
+import hu.laurel.sqlpulse.ui.components.BackButton
 import hu.laurel.sqlpulse.data.query.EditorPrefsRepository
 import hu.laurel.sqlpulse.data.query.KeyAction
 import hu.laurel.sqlpulse.data.query.KeyBar
@@ -86,7 +88,7 @@ class KeyBarViewModel @Inject constructor(
     }
 
     private fun change(block: (KeyBarConfig) -> KeyBarConfig) {
-        viewModelScope.launch { prefs.setKeyBar(block(config.value)) }
+        viewModelScope.launch { prefs.updateKeyBar(block) }
     }
 }
 
@@ -108,9 +110,7 @@ fun KeyBarSettingsContent(onBack: () -> Unit, viewModel: KeyBarController) {
                 colors = sqlPulseTopBarColors(),
                 title = { Text(stringResource(R.string.keybar_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cancel))
-                    }
+                    BackButton(onClick = onBack)
                 },
             )
         },
@@ -194,10 +194,15 @@ private fun KeyRow(
             IconButton(onClick = { onMove(1) }, enabled = canMoveDown) {
                 Icon(Icons.Default.KeyboardArrowDown, contentDescription = stringResource(R.string.keybar_move_down, name))
             }
+            // Named after its key: otherwise a screen reader announces a row of identical switches.
+            val showLabel = stringResource(R.string.keybar_show, name)
             Switch(
                 checked = shown,
                 onCheckedChange = onShown,
-                modifier = Modifier.padding(end = Spacing.s).size(width = 52.dp, height = 32.dp),
+                modifier = Modifier
+                    .padding(end = Spacing.s)
+                    .size(width = 52.dp, height = 32.dp)
+                    .semantics { contentDescription = showLabel },
             )
         }
         HorizontalDivider(color = semantic.hairline)

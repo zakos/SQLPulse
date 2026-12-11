@@ -408,6 +408,11 @@ class PostgresDialectTest {
             SqlFailureKind.TLS,
             kind("08001", "The connection attempt failed.", javax.net.ssl.SSLHandshakeException("PKIX path building failed: unable to find valid certification path")),
         )
+        // verify-full's host name refusal, which says neither TLS nor certificate.
+        assertEquals(
+            SqlFailureKind.TLS,
+            kind("08006", "The hostname localhost could not be verified by hostnameverifier PgjdbcHostnameVerifier."),
+        )
         assertEquals(SqlFailureKind.CONNECTION_LOST, kind("08006", "An I/O error occurred while sending to the backend."))
         assertEquals(SqlFailureKind.CONNECTION_LOST, kind("08003", "This connection has been closed."))
         // No SQLSTATE at all: the text is all there is.
@@ -462,15 +467,15 @@ class PostgresDialectTest {
     }
 
     @Test
-    fun `TLS modes map onto sslmode and the CA file onto sslrootcert`() {
+    fun `TLS modes map onto sslmode and the CA file onto the app's verifying socket factory`() {
         assertEquals(mapOf("sslmode" to "disable"), PostgresConnector.sslProperties(SslMode.DISABLED, null))
         assertEquals(mapOf("sslmode" to "require"), PostgresConnector.sslProperties(SslMode.REQUIRED, "/ca.pem"))
         assertEquals(
-            mapOf("sslmode" to "verify-ca", "sslrootcert" to "/ca.pem"),
+            mapOf("sslmode" to "verify-ca", "sslfactory" to PostgresVerifyingSocketFactory::class.java.name, "sslfactoryarg" to "/ca.pem"),
             PostgresConnector.sslProperties(SslMode.VERIFY_CA, "/ca.pem"),
         )
         assertEquals(
-            mapOf("sslmode" to "verify-full", "sslrootcert" to "/ca.pem"),
+            mapOf("sslmode" to "verify-full", "sslfactory" to PostgresVerifyingSocketFactory::class.java.name, "sslfactoryarg" to "/ca.pem"),
             PostgresConnector.sslProperties(SslMode.VERIFY_IDENTITY, "/ca.pem"),
         )
         // A verifying mode without its CA is a configuration error, never a silent downgrade.

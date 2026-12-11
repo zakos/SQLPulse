@@ -1,52 +1,43 @@
 package hu.laurel.sqlpulse.ui.schema
 
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
-import hu.laurel.sqlpulse.data.connection.ConnectionEnvironment
-import hu.laurel.sqlpulse.data.connection.OriginalState
-import hu.laurel.sqlpulse.data.connection.SqliteWriteBack
-import hu.laurel.sqlpulse.data.connection.WriteBackResult
-import hu.laurel.sqlpulse.data.db.ConnectionEntity
-import hu.laurel.sqlpulse.ui.connections.WriteBackPrompt
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import hu.laurel.sqlpulse.R
-import hu.laurel.sqlpulse.data.export.ExportFormat
-import hu.laurel.sqlpulse.data.export.ExportManager
-import hu.laurel.sqlpulse.data.writelog.WriteSource
+import hu.laurel.sqlpulse.data.connection.ConnectionEnvironment
+import hu.laurel.sqlpulse.data.connection.OriginalState
+import hu.laurel.sqlpulse.data.connection.SqliteWriteBack
+import hu.laurel.sqlpulse.data.connection.WriteBackResult
 import hu.laurel.sqlpulse.data.csv.CsvImporter
 import hu.laurel.sqlpulse.data.csv.CsvMapping
-import hu.laurel.sqlpulse.data.csv.ImportPlan
-import hu.laurel.sqlpulse.data.schema.LinkTrail
-import hu.laurel.sqlpulse.data.schema.LookupOutcome
-import hu.laurel.sqlpulse.data.schema.RowFilter
+import hu.laurel.sqlpulse.data.db.ConnectionEntity
+import hu.laurel.sqlpulse.data.export.ExportFormat
+import hu.laurel.sqlpulse.data.export.ExportManager
 import hu.laurel.sqlpulse.data.schema.RowLink
-import hu.laurel.sqlpulse.data.schema.RowLinks
 import hu.laurel.sqlpulse.data.schema.SchemaRepository
 import hu.laurel.sqlpulse.data.schema.TableStructure
-import hu.laurel.sqlpulse.data.schema.TrailStep
 import hu.laurel.sqlpulse.data.sql.BlobPreview
 import hu.laurel.sqlpulse.data.sql.CellValue
 import hu.laurel.sqlpulse.data.sql.ColumnFilter
-import hu.laurel.sqlpulse.data.sql.ColumnSort
 import hu.laurel.sqlpulse.data.sql.NoPrimaryKeyException
+import hu.laurel.sqlpulse.data.sql.ReadOnlyConnectionException
 import hu.laurel.sqlpulse.data.sql.ResultTable
-import hu.laurel.sqlpulse.data.sql.RowEdit
 import hu.laurel.sqlpulse.data.sql.RowChangedException
 import hu.laurel.sqlpulse.data.sql.RowEditor
-import hu.laurel.sqlpulse.data.sql.ReadOnlyConnectionException
 import hu.laurel.sqlpulse.data.sql.SqlFailures
-import hu.laurel.sqlpulse.data.sql.WritesLockedException
 import hu.laurel.sqlpulse.data.sql.SqlSessionManager
 import hu.laurel.sqlpulse.data.sql.SqlSessionState
 import hu.laurel.sqlpulse.data.sql.TableQuery
+import hu.laurel.sqlpulse.data.sql.WritesLockedException
+import hu.laurel.sqlpulse.data.writelog.WriteSource
+import hu.laurel.sqlpulse.ui.connections.WriteBackPrompt
 import hu.laurel.sqlpulse.ui.explain
-import hu.laurel.sqlpulse.ui.handoff.TableFilterHandoff
 import hu.laurel.sqlpulse.ui.grid.asText
+import hu.laurel.sqlpulse.ui.handoff.TableFilterHandoff
 import hu.laurel.sqlpulse.ui.theme.ConnectionColor
 import java.sql.SQLException
 import javax.inject.Inject
@@ -56,89 +47,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-
-enum class TableTab { DATA, STRUCTURE, DDL }
-
-/**
- * An edit that did not happen because the row had moved on.
- *
- * [currentValue] is what the column holds now; a missing row means somebody deleted it, and then
- * there is nothing to overwrite.
- */
-data class EditConflict(
-    val edit: RowEdit,
-    val currentValue: String?,
-    val rowExists: Boolean,
-)
-
-data class TableDetailUiState(
-    val database: String = "",
-    val table: String = "",
-    val tab: TableTab = TableTab.DATA,
-    val rows: ResultTable? = null,
-    val totalRows: Int? = null,
-    val loadingMore: Boolean = false,
-    val structure: TableStructure? = null,
-    val ddl: String? = null,
-    val loading: Boolean = false,
-    val error: String? = null,
-    /** Server-side sort of the data page; null means the table's own order (§7.5). */
-    val sort: ColumnSort? = null,
-    /** Quick "contains" search on one column (§7.1). */
-    val filter: ColumnFilter? = null,
-    /** False on a read-only connection, or when the table has no primary key (§7.6). */
-    val canEdit: Boolean = false,
-    val editBlockedReason: EditBlock? = null,
-    /** Set while a statement waits for confirmation. */
-    val pendingEdit: RowEdit? = null,
-    /** Set when the row changed between being read and being written (§7.6). */
-    val conflict: EditConflict? = null,
-    /** The BLOB the user asked to look inside, once its first bytes have arrived. */
-    val blobPreview: BlobPreview.Preview? = null,
-    val loadingBlob: Boolean = false,
-    /** A CSV file that has been read and matched, waiting for the user to say go ahead. */
-    val importPlan: ImportPlan? = null,
-    val importing: Boolean = false,
-    /** Set for ten seconds after a successful edit, while it can still be taken back (§7.6). */
-    val undoable: RowEdit? = null,
-    val isProduction: Boolean = false,
-    val shareIntent: Intent? = null,
-    /** Links a row of this table can be walked along to its parents; may be guessed (§7.3). */
-    val parentLinks: List<RowLink> = emptyList(),
-    /** Set while the walk along the relationships is open; null when it is not. */
-    val walk: WalkState? = null,
-    /** A SQLite file connection: leaving the table may first ask to write changes back. */
-    val isFileConnection: Boolean = false,
-    /** The write-back question or its outcome, while one is on screen. */
-    val writeBackPrompt: WriteBackPrompt? = null,
-)
-
-/** One table pointing at the row being looked at, and how many of its rows match. */
-data class ChildCount(val link: RowLink, val rows: Long?)
-
-/**
- * The walk from row to row (§7.3), held in memory for as long as the screen lives.
- *
- * [trail] always begins with the table the walk started from, so stepping back off the first
- * linked step lands where the user was rather than nowhere.
- */
-data class WalkState(
-    val trail: LinkTrail,
-    val rows: ResultTable? = null,
-    val loading: Boolean = false,
-    /** How many rows the lookup found, where one row was expected. Null for a child listing. */
-    val outcome: LookupOutcome? = null,
-    /** The parent links of the table now on screen, so the walk can carry on from here. */
-    val links: List<RowLink> = emptyList(),
-    val selectedRow: Int? = null,
-    val children: List<ChildCount> = emptyList(),
-    val childrenLoading: Boolean = false,
-    val error: String? = null,
-) {
-    val step: TrailStep? get() = trail.current
-}
-
-enum class EditBlock { READ_ONLY, NO_PRIMARY_KEY }
 
 @HiltViewModel
 class TableDetailViewModel @Inject constructor(
@@ -158,6 +66,9 @@ class TableDetailViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(TableDetailUiState(database = database, table = table))
     override val uiState: StateFlow<TableDetailUiState> = _uiState.asStateFlow()
+
+    /** Following the row's foreign keys, both ways, in a sheet over the table. */
+    private val walk = TableRowWalk(viewModelScope, _uiState, schema, database, table, ::describe)
 
     private var undoJob: Job? = null
 
@@ -473,191 +384,25 @@ class TableDetailViewModel @Inject constructor(
         }
     }
 
-    /**
-     * The link a cell belongs to, or null where following it is not on offer.
-     *
-     * Null for a column that references nothing, and null for a NULL value: a NULL foreign key
-     * points at nothing at all, and offering to open it would promise a row that cannot exist.
-     */
-    override fun parentLinkFor(rowIndex: Int, columnLabel: String): RowLink? =
-        linkFor(_uiState.value.parentLinks, _uiState.value.rows, rowIndex, columnLabel)
+    override fun parentLinkFor(rowIndex: Int, columnLabel: String): RowLink? = walk.parentLinkFor(rowIndex, columnLabel)
 
-    /** The same question about a row of the walk, which is a different table's row. */
-    override fun walkParentLinkFor(rowIndex: Int, columnLabel: String): RowLink? {
-        val walk = _uiState.value.walk ?: return null
-        return linkFor(walk.links, walk.rows, rowIndex, columnLabel)
-    }
+    override fun walkParentLinkFor(rowIndex: Int, columnLabel: String): RowLink? =
+        walk.walkParentLinkFor(rowIndex, columnLabel)
 
-    /** Opens the row a cell of the table points at. */
-    override fun openParent(rowIndex: Int, columnLabel: String) {
-        val rows = _uiState.value.rows ?: return
-        val link = parentLinkFor(rowIndex, columnLabel) ?: return
-        walkToParent(baseTrail(), rows, rowIndex, link)
-    }
+    override fun openParent(rowIndex: Int, columnLabel: String) = walk.openParent(rowIndex, columnLabel)
 
-    /** The same, from a row already reached by walking. */
-    override fun openParentFromWalk(rowIndex: Int, columnLabel: String) {
-        val walk = _uiState.value.walk ?: return
-        val rows = walk.rows ?: return
-        val link = walkParentLinkFor(rowIndex, columnLabel) ?: return
-        walkToParent(walk.trail, rows, rowIndex, link)
-    }
+    override fun openParentFromWalk(rowIndex: Int, columnLabel: String) = walk.openParentFromWalk(rowIndex, columnLabel)
 
-    /** Opens the walk on a row of the table and counts what points at it. */
-    override fun showChildrenOf(rowIndex: Int) {
-        val rows = _uiState.value.rows ?: return
-        val state = _uiState.value
-        val trail = baseTrail()
-        _uiState.value = state.copy(
-            walk = WalkState(
-                trail = trail,
-                rows = rows,
-                links = state.parentLinks,
-                selectedRow = rowIndex,
-                childrenLoading = true,
-            ),
-        )
-        countChildren(database, table, rowMap(rows, rowIndex))
-    }
+    override fun showChildrenOf(rowIndex: Int) = walk.showChildrenOf(rowIndex)
 
-    /** The same for a row of the walk: what points at the row now on screen. */
-    override fun selectWalkRow(rowIndex: Int) {
-        val walk = _uiState.value.walk ?: return
-        val rows = walk.rows ?: return
-        val step = walk.step ?: return
-        _uiState.value = _uiState.value.copy(
-            walk = walk.copy(selectedRow = rowIndex, children = emptyList(), childrenLoading = true),
-        )
-        countChildren(step.database, step.table, rowMap(rows, rowIndex))
-    }
+    override fun selectWalkRow(rowIndex: Int) = walk.selectWalkRow(rowIndex)
 
-    /** Shows the rows of one child table that point at the selected row. */
-    override fun openChildren(link: RowLink) {
-        val walk = _uiState.value.walk ?: return
-        val rows = walk.rows ?: return
-        val rowIndex = walk.selectedRow ?: return
-        val filter = RowLinks.childFilter(link, rowMap(rows, rowIndex)) ?: return
-        walkTo(
-            trail = walk.trail,
-            step = TrailStep(
-                database = link.childDatabase,
-                table = link.childTable,
-                filter = filter,
-                label = link.childTable,
-                guessed = link.guessed,
-            ),
-            limit = RowLinks.CHILD_LIMIT,
-            expectOne = false,
-        )
-    }
+    override fun openChildren(link: RowLink) = walk.openChildren(link)
 
-    /** One step back along the trail; stepping off the first linked step closes the walk. */
-    override fun walkBack() {
-        val walk = _uiState.value.walk ?: return
-        val back = walk.trail.pop()
-        val step = back.current
-        if (!walk.trail.canGoBack || step == null || step.filter == null) {
-            closeWalk()
-            return
-        }
-        loadStep(back, step, RowLinks.CHILD_LIMIT, expectOne = false)
-    }
+    override fun walkBack() = walk.walkBack()
 
-    override fun closeWalk() {
-        _uiState.value = _uiState.value.copy(walk = null)
-    }
+    override fun closeWalk() = walk.closeWalk()
 
-    private fun baseTrail() = LinkTrail(listOf(TrailStep(database, table, filter = null, label = table)))
-
-    private fun walkToParent(trail: LinkTrail, rows: ResultTable, rowIndex: Int, link: RowLink) {
-        val filter = RowLinks.parentFilter(link, rowMap(rows, rowIndex)) ?: return
-        walkTo(
-            trail = trail,
-            step = TrailStep(
-                database = link.parentDatabase,
-                table = link.parentTable,
-                filter = filter,
-                label = link.parentTable,
-                guessed = link.guessed,
-            ),
-            limit = RowLinks.PARENT_LIMIT,
-            expectOne = true,
-        )
-    }
-
-    private fun walkTo(trail: LinkTrail, step: TrailStep, limit: Int, expectOne: Boolean) {
-        loadStep(trail.push(step), step, limit, expectOne)
-    }
-
-    private fun loadStep(trail: LinkTrail, step: TrailStep, limit: Int, expectOne: Boolean) {
-        val filter: RowFilter = step.filter ?: return
-        _uiState.value = _uiState.value.copy(
-            walk = WalkState(trail = trail, loading = true),
-        )
-        viewModelScope.launch {
-            try {
-                val rows = schema.rowsMatching(step.database, step.table, filter, limit)
-                val links = runCatching { schema.parentLinks(step.database, step.table) }
-                    .getOrDefault(emptyList())
-                _uiState.value = _uiState.value.copy(
-                    walk = WalkState(
-                        trail = trail,
-                        rows = rows,
-                        links = links,
-                        outcome = RowLinks.outcome(rows.rowCount).takeIf { expectOne },
-                    ),
-                )
-            } catch (e: Exception) {
-                _uiState.value = _uiState.value.copy(
-                    walk = WalkState(trail = trail, error = describe(e)),
-                )
-            }
-        }
-    }
-
-    private fun countChildren(database: String, table: String, row: Map<String, String?>) {
-        viewModelScope.launch {
-            val counts = try {
-                schema.childLinks(database, table).mapNotNull { link ->
-                    val filter = RowLinks.childFilter(link, row) ?: return@mapNotNull null
-                    ChildCount(
-                        link = link,
-                        rows = runCatching {
-                            schema.countMatching(link.childDatabase, link.childTable, filter)
-                        }.getOrNull(),
-                    )
-                }
-            } catch (e: Exception) {
-                _uiState.value = _uiState.value.copy(
-                    walk = _uiState.value.walk?.copy(childrenLoading = false, error = describe(e)),
-                )
-                return@launch
-            }
-            _uiState.value = _uiState.value.copy(
-                walk = _uiState.value.walk?.copy(children = counts, childrenLoading = false),
-            )
-        }
-    }
-
-    private fun linkFor(
-        links: List<RowLink>,
-        rows: ResultTable?,
-        rowIndex: Int,
-        columnLabel: String,
-    ): RowLink? {
-        if (rows == null) return null
-        val link = RowLinks.linkForColumn(links, columnLabel) ?: return null
-        return link.takeIf { RowLinks.parentFilter(it, rowMap(rows, rowIndex)) != null }
-    }
-
-    /** One loaded row as column name to value, which is all a link lookup needs. */
-    private fun rowMap(rows: ResultTable, rowIndex: Int): Map<String, String?> {
-        val row = rows.rows.getOrNull(rowIndex) ?: return emptyMap()
-        return rows.columns.mapIndexed { index, column ->
-            val cell = row.getOrNull(index)
-            column.label to if (cell == null || cell is CellValue.Null) null else cell.asText()
-        }.toMap()
-    }
 
     override fun export(format: ExportFormat) {
         val rows = _uiState.value.rows ?: return

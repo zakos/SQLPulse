@@ -6,7 +6,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
 
     <!-- Refusals -->
-    <string name="policy_refused_title">Cannot be saved as production</string>
     <string name="policy_unprotected">A production connection may not travel in clear text. Turn the SSH tunnel on, or set TLS to anything other than off.</string>
     <string name="policy_query_timeout_too_long">On production a statement may run for at most %1$d seconds; this one is set to %2$d.</string>
 

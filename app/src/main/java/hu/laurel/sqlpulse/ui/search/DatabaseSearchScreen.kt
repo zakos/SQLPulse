@@ -3,7 +3,6 @@ package hu.laurel.sqlpulse.ui.search
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -14,7 +13,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
@@ -23,7 +21,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -34,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -43,15 +41,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.withStyle
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.laurel.sqlpulse.R
+import hu.laurel.sqlpulse.ui.components.BackButton
 import hu.laurel.sqlpulse.data.search.DatabaseSearch
 import hu.laurel.sqlpulse.data.search.SearchMode
 import hu.laurel.sqlpulse.data.search.SearchRow
 import hu.laurel.sqlpulse.ui.components.EmptyState
 import hu.laurel.sqlpulse.ui.components.HairlineCard
 import hu.laurel.sqlpulse.ui.components.InfoBadge
+import hu.laurel.sqlpulse.ui.components.ProgressStrip
 import hu.laurel.sqlpulse.ui.components.SectionCaption
 import hu.laurel.sqlpulse.ui.theme.LocalSemanticColors
 import hu.laurel.sqlpulse.ui.theme.MonoStyles
@@ -99,24 +99,20 @@ fun DatabaseSearchScreenContent(
         topBar = {
             TopAppBar(
                 colors = sqlPulseTopBarColors(),
-                title = {
-                    Column {
-                        Text(stringResource(R.string.dbsearch_title), maxLines = 1)
-                        state.database?.let {
-                            Text(
-                                it,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = semantic.textSecondary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
+                title = { Text(stringResource(R.string.dbsearch_title), maxLines = 1) },
+                // The 1.5.0 subtitle slot: the bar sets title and subtitle on its own baselines.
+                subtitle = {
+                    state.database?.let {
+                        Text(
+                            it,
+                            color = semantic.textSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.cancel))
-                    }
+                    BackButton(onClick = onBack)
                 },
             )
         },
@@ -198,7 +194,8 @@ fun DatabaseSearchScreenContent(
                         modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m),
                         verticalArrangement = Arrangement.spacedBy(Spacing.xs),
                     ) {
-                        SectionCaption(stringResource(R.string.dbsearch_skipped_title, state.skipped.size))
+                        val skippedCount = state.skipped.size
+                        SectionCaption(pluralStringResource(R.plurals.dbsearch_skipped_title, skippedCount, skippedCount))
                         state.skipped.forEach { skipped ->
                             Text(
                                 text = skipped.table + (skipped.reason?.let { " — " + it.lineSequence().first() } ?: ""),
@@ -266,7 +263,7 @@ private fun SearchControls(state: DatabaseSearchUiState, controller: DatabaseSea
                     label = {
                         Text(
                             if (limit == 0) stringResource(R.string.dbsearch_tables_all)
-                            else stringResource(R.string.dbsearch_tables_limit, limit),
+                            else pluralStringResource(R.plurals.dbsearch_tables_limit, limit, limit),
                         )
                     },
                 )
@@ -325,14 +322,13 @@ private fun Progress(state: DatabaseSearchUiState) {
         verticalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
         if (state.running) {
-            if (state.tablesTotal > 0) {
-                LinearProgressIndicator(
-                    progress = { state.tablesDone.toFloat() / state.tablesTotal },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            } else {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-            }
+            ProgressStrip(
+                progress = if (state.tablesTotal > 0) {
+                    { state.tablesDone.toFloat() / state.tablesTotal }
+                } else {
+                    null
+                },
+            )
             Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = state.currentTable?.let { stringResource(R.string.dbsearch_reading, it) }.orEmpty(),
@@ -357,7 +353,7 @@ private fun Progress(state: DatabaseSearchUiState) {
         }
         if (state.notSearched > 0) {
             Text(
-                text = stringResource(R.string.dbsearch_not_searched, state.notSearched),
+                text = pluralStringResource(R.plurals.dbsearch_not_searched, state.notSearched, state.notSearched),
                 style = MaterialTheme.typography.bodySmall,
                 color = semantic.textSecondary,
             )
@@ -391,7 +387,7 @@ private fun TableGroup(
                 )
                 InfoBadge(
                     text = if (hits.capped) stringResource(R.string.dbsearch_capped, hits.rows.size)
-                    else stringResource(R.string.dbsearch_rows_in_table, hits.rows.size),
+                    else pluralStringResource(R.plurals.dbsearch_rows_in_table, hits.rows.size, hits.rows.size),
                     color = if (hits.capped) semantic.warning else MaterialTheme.colorScheme.primary,
                 )
             }

@@ -5,7 +5,6 @@ import java.security.KeyStore
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
@@ -25,7 +24,7 @@ val buildNumber = (System.getenv("VERSION_CODE") ?: System.getenv("GITHUB_RUN_NU
  * pull request that changes this number is merged into main; every other merge only refreshes the
  * rolling "nightly" pre-release. Keep it a plain string on one line: the workflow reads it with sed.
  */
-val appVersion = "0.2.0"
+val appVersion = "0.3.0"
 
 /**
  * Signing material, taken from the environment.
@@ -116,7 +115,7 @@ abstract class UnpackSqliteNatives : DefaultTask() {
     }
 }
 
-val sqliteAndroidNatives: Configuration by configurations.creating {
+val sqliteAndroidNatives: Configuration = configurations.create("sqliteAndroidNatives") {
     isCanBeConsumed = false
     isTransitive = false
 }
@@ -124,6 +123,29 @@ val sqliteAndroidNatives: Configuration by configurations.creating {
 val unpackSqliteNatives = tasks.register<UnpackSqliteNatives>("unpackSqliteNatives") {
     archives.from(sqliteAndroidNatives)
     outputDir.set(layout.buildDirectory.dir("generated/sqliteJniLibs"))
+}
+
+/**
+ * The Android framework jar Robolectric runs the JVM tests against. Robolectric would otherwise
+ * download it itself on the first test, from Maven Central, outside Gradle's cache and outside any
+ * repository configuration; resolved here, it is cached and mirrored like every other dependency,
+ * and the tests run offline.
+ */
+val robolectricAndroidAll: Configuration = configurations.create("robolectricAndroidAll") {
+    isCanBeConsumed = false
+    isTransitive = false
+}
+
+/** Points Robolectric at [robolectricAndroidAll]; the jar is an input, its absolute path is not. */
+abstract class RobolectricOfflineJars : CommandLineArgumentProvider {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val jars: ConfigurableFileCollection
+
+    override fun asArguments(): List<String> = listOf(
+        "-Drobolectric.offline=true",
+        "-Drobolectric.dependency.dir=${jars.singleFile.parentFile.absolutePath}",
+    )
 }
 
 androidComponents {
@@ -134,17 +156,19 @@ androidComponents {
 
 android {
     namespace = "hu.laurel.sqlpulse"
-    compileSdk = 35
+    // 37.1: Compose 1.13 (Material3 1.5.0's BOM) asks for the minor SDK release.
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "hu.laurel.sqlpulse"
         minSdk = 28
-        targetSdk = 35
+        targetSdk = 36
         versionCode = buildNumber
         versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        resourceConfigurations += listOf("en", "hu")
     }
 
     signingConfigs {
@@ -202,8 +226,8 @@ android {
         isCoreLibraryDesugaringEnabled = false
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
+    androidResources {
+        localeFilters += listOf("en", "hu")
     }
 
     buildFeatures {
@@ -229,11 +253,27 @@ android {
         arg("room.schemaLocation", "$projectDir/schemas")
     }
 
+    testOptions {
+        unitTests {
+            // Robolectric tests read the app's strings and its merged manifest (the FileProvider).
+            isIncludeAndroidResources = true
+        }
+    }
+
     lint {
         // Lint reads the app's own sources in full. The test sources are left out: with
         // Paparazzi's layoutlib on the test classpath, lint's Kotlin analysis crashes on them,
         // and nothing under src/test or src/androidTest ships in the APK.
         ignoreTestSources = true
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        // Hilt's @ApplicationContext and friends on constructor properties: take the Kotlin 2.4
+        // default now (parameter and property) rather than a warning per injected class.
+        freeCompilerArgs.add("-Xannotation-default-target=param-property")
     }
 }
 
@@ -302,6 +342,16 @@ dependencies {
     // A real SQLite engine on the JVM, so the schema migrations can be executed in the ordinary
     // check run rather than only on a device. See MigrationSqlTest.
     testImplementation(libs.sqlite.jdbc)
+    // A real Context, Room and resources on the JVM for the repositories and DAOs.
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    robolectricAndroidAll(libs.robolectric.android.all)
+    // Compose UI interaction tests on the JVM (ui/flows): Robolectric hosts the composition, the
+    // screens are driven through their controller interfaces with fakes that record each call.
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    // An SSH server in the test JVM for the tunnel, the host-key pinning and the auth methods.
+    testImplementation(libs.sshd.core)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     // Compose UI tests run on a device (instrumentation.yml), never in the ordinary check run.
@@ -320,7 +370,28 @@ dependencies {
 // line 45" could be a refused login, a missing grant or a protocol the driver will not speak, and
 // those have nothing to do with each other. CI is the only place these tests ever run, so the
 // message and its causes have to be in the log or they are lost.
+// Robolectric's native SQLite and Paparazzi's layoutlib cannot share a test JVM (each brings its own
+// libandroid_runtime), so the few tests that need the native SQLite run in a task of their own.
+// testDebugUnitTest depends on it, so CI and recordPaparazziDebug still run them.
+val nativeSqliteCategory = "hu.laurel.sqlpulse.testing.NativeSqlite"
+val nativeSqliteUnitTest = tasks.register<Test>("testDebugNativeSqliteUnitTest") {
+    description = "Runs the Robolectric tests that need the native SQLite, apart from Paparazzi."
+    group = "verification"
+    val unitTest = tasks.named<Test>("testDebugUnitTest").get()
+    testClassesDirs = unitTest.testClassesDirs
+    classpath = unitTest.classpath
+    javaLauncher.set(unitTest.javaLauncher)
+    useJUnit { includeCategories(nativeSqliteCategory) }
+}
+tasks.matching { it.name == "testDebugUnitTest" }.configureEach {
+    (this as Test).useJUnit { excludeCategories(nativeSqliteCategory) }
+    dependsOn(nativeSqliteUnitTest)
+}
+
 tasks.withType<Test>().configureEach {
+    jvmArgumentProviders.add(
+        objects.newInstance<RobolectricOfflineJars>().apply { jars.from(robolectricAndroidAll) },
+    )
     testLogging {
         events("failed", "skipped")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL

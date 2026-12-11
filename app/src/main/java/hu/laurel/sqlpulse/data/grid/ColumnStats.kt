@@ -34,15 +34,28 @@ object ColumnStatsComputer {
             return null
         }
 
-        val values = table.rows.mapNotNull { it.getOrNull(columnIndex) }
         var nullCount = 0
-        var distinctCount = 0
         var sum: BigDecimal? = BigDecimal.ZERO
         var allNumeric = true
         var minText: String? = null
         var maxText: String? = null
 
         val seen = mutableSetOf<String>()
+
+        // Every non-null value counts towards the distinct count and the text min/max; the two
+        // ends are only ever set together.
+        fun note(text: String) {
+            seen.add(text)
+            val min = minText
+            val max = maxText
+            if (min == null || max == null) {
+                minText = text
+                maxText = text
+            } else {
+                if (text < min) minText = text
+                if (text > max) maxText = text
+            }
+        }
 
         for (value in table.rows.mapNotNull { it.getOrNull(columnIndex) }) {
             when (value) {
@@ -55,69 +68,29 @@ object ColumnStatsComputer {
                         sum = null
                         allNumeric = false
                     }
-                    val text = value.value
-                    seen.add(text)
-                    if (minText == null) {
-                        minText = text
-                        maxText = text
-                    } else if (minText != null && maxText != null) {
-                        if (text < minText) minText = text
-                        if (text > maxText) maxText = text
-                    }
+                    note(value.value)
                 }
                 is CellValue.Bool -> {
                     val num = if (value.value) BigDecimal.ONE else BigDecimal.ZERO
                     sum = sum?.plus(num)
-                    val text = if (value.value) "1" else "0"
-                    seen.add(text)
-                    if (minText == null) {
-                        minText = text
-                        maxText = text
-                    } else if (minText != null && maxText != null) {
-                        if (text < minText) minText = text
-                        if (text > maxText) maxText = text
-                    }
+                    note(if (value.value) "1" else "0")
                 }
                 is CellValue.Date -> {
-                    val text = value.value
-                    seen.add(text)
-                    if (minText == null) {
-                        minText = text
-                        maxText = text
-                    } else if (minText != null && maxText != null) {
-                        if (text < minText) minText = text
-                        if (text > maxText) maxText = text
-                    }
+                    note(value.value)
                     allNumeric = false
                 }
                 is CellValue.Text -> {
-                    val text = value.value
-                    seen.add(text)
-                    if (minText == null) {
-                        minText = text
-                        maxText = text
-                    } else if (minText != null && maxText != null) {
-                        if (text < minText) minText = text
-                        if (text > maxText) maxText = text
-                    }
+                    note(value.value)
                     allNumeric = false
                 }
                 is CellValue.Blob -> {
-                    val text = value.sizeBytes.toString()
-                    seen.add(text)
-                    if (minText == null) {
-                        minText = text
-                        maxText = text
-                    } else if (minText != null && maxText != null) {
-                        if (text < minText) minText = text
-                        if (text > maxText) maxText = text
-                    }
+                    note(value.sizeBytes.toString())
                 }
             }
         }
 
         // Distinct count includes only non-null values; NULL is not counted
-        distinctCount = seen.size
+        val distinctCount = seen.size
 
         val avgStr = if (allNumeric && sum != null && (table.rowCount - nullCount) > 0) {
             val avg = sum.divide(

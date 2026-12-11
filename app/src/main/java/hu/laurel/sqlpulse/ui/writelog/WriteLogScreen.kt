@@ -16,13 +16,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.BasicAlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -42,14 +39,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.laurel.sqlpulse.R
+import hu.laurel.sqlpulse.ui.components.AppMenu
+import hu.laurel.sqlpulse.ui.components.AppMenuItem
+import hu.laurel.sqlpulse.ui.components.BackButton
 import hu.laurel.sqlpulse.data.connection.ConnectionEnvironment
 import hu.laurel.sqlpulse.data.db.WriteLogEntity
 import hu.laurel.sqlpulse.data.export.ExportFormat
@@ -65,7 +64,7 @@ import hu.laurel.sqlpulse.ui.components.InfoBadge
 import hu.laurel.sqlpulse.ui.components.SectionCaption
 import hu.laurel.sqlpulse.ui.components.SegmentedChoice
 import hu.laurel.sqlpulse.ui.connections.shortLabel
-import hu.laurel.sqlpulse.ui.query.SqlVisualTransformation
+import hu.laurel.sqlpulse.ui.query.rememberSqlHighlighting
 import hu.laurel.sqlpulse.ui.theme.ConnectionColor
 import hu.laurel.sqlpulse.ui.theme.LocalSemanticColors
 import hu.laurel.sqlpulse.ui.theme.MonoStyles
@@ -111,26 +110,24 @@ fun WriteLogScreenContent(
                 colors = sqlPulseTopBarColors(),
                 title = { Text(stringResource(R.string.writelog_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.cancel))
-                    }
+                    BackButton(onClick = onBack)
                 },
                 actions = {
                     IconButton(onClick = { menuOpen = true }) {
                         Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.writelog_more))
                     }
-                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                        DropdownMenuItem(
+                    AppMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        AppMenuItem(
                             text = { Text(stringResource(R.string.writelog_export_csv)) },
                             enabled = state.entries.isNotEmpty(),
                             onClick = { menuOpen = false; viewModel.export(ExportFormat.CSV) },
                         )
-                        DropdownMenuItem(
+                        AppMenuItem(
                             text = { Text(stringResource(R.string.writelog_export_json)) },
                             enabled = state.entries.isNotEmpty(),
                             onClick = { menuOpen = false; viewModel.export(ExportFormat.JSON) },
                         )
-                        DropdownMenuItem(
+                        AppMenuItem(
                             text = { Text(stringResource(R.string.writelog_clear), color = semantic.danger) },
                             enabled = state.total > 0,
                             onClick = { menuOpen = false; viewModel.requestClear() },
@@ -312,15 +309,7 @@ fun EntryRow(entry: WriteLogEntity, expanded: Boolean, onToggle: () -> Unit) {
     val environment = ConnectionEnvironment.fromName(entry.environment)
     val failed = entry.outcome == WriteOutcome.FAILED.name
     val source = WriteSource.entries.firstOrNull { it.name == entry.source }
-    val highlight = SqlVisualTransformation(
-        plain = MaterialTheme.colorScheme.onSurface,
-        keyword = MaterialTheme.colorScheme.primary,
-        string = semantic.success,
-        number = semantic.cellNumber,
-        comment = semantic.cellNull,
-        identifier = semantic.cellDate,
-        parameter = semantic.warning,
-    )
+    val highlight = rememberSqlHighlighting()
     Column {
         Row(
             modifier = Modifier
@@ -388,7 +377,7 @@ fun EntryRow(entry: WriteLogEntity, expanded: Boolean, onToggle: () -> Unit) {
                     }
                 }
                 Text(
-                    text = highlight.filter(AnnotatedString(entry.statement)).text,
+                    text = highlight.annotate(entry.statement),
                     style = MonoStyles.cell.copy(fontSize = 12.sp, lineHeight = 18.sp),
                     maxLines = if (expanded) Int.MAX_VALUE else 3,
                     overflow = TextOverflow.Ellipsis,
@@ -417,7 +406,7 @@ fun EntryRow(entry: WriteLogEntity, expanded: Boolean, onToggle: () -> Unit) {
 private fun rowsLabel(rows: Int?): String = when (rows) {
     null -> stringResource(R.string.writelog_rows_unknown)
     1 -> stringResource(R.string.writelog_rows_one)
-    else -> stringResource(R.string.writelog_rows, rows)
+    else -> pluralStringResource(R.plurals.writelog_rows, rows, rows)
 }
 
 private fun WriteSource.label(): Int = when (this) {
@@ -442,7 +431,7 @@ private fun Retention(days: Int, onSelect: (Int) -> Unit) {
         SegmentedChoice(
             options = WriteLogRetention.DAY_CHOICES,
             selected = days,
-            label = { stringResource(R.string.writelog_keep_days, it) },
+            label = { pluralStringResource(R.plurals.writelog_keep_days, it, it) },
             onSelect = onSelect,
         )
         Text(
@@ -464,7 +453,7 @@ fun ClearLogCard(count: Int, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     DialogCard(danger = true) {
         DialogHeading(
             title = stringResource(R.string.writelog_clear_title),
-            subtitle = stringResource(R.string.writelog_clear_subtitle, count).uppercase(),
+            subtitle = pluralStringResource(R.plurals.writelog_clear_subtitle, count, count).uppercase(),
             danger = true,
         )
         Text(

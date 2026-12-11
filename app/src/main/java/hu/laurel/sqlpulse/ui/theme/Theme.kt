@@ -5,7 +5,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -101,6 +103,14 @@ private val LightScheme = lightColorScheme(
 /**
  * Corner radii from §8 for the components that take theirs from the theme: text fields and menus
  * 12, chips fully round, cards 16, dialogs and bottom sheets 24.
+ *
+ * The expressive steps sit between and above those on the same 4dp grid rather than at Material's
+ * own values (20 / 32 / 48): largeIncreased is the medium extended FAB's 20, and a 48dp corner
+ * would turn any wide surface that asks for extraExtraLarge into a pill.
+ *
+ * small stays fully round, as the chips need it. Components whose pressed state morphs to small
+ * (the standard button and icon button) therefore keep their round shape when pressed; the app's
+ * expressive buttons pass their shapes explicitly instead (see ui/components/Expressive.kt).
  */
 private val SqlPulseShapes = androidx.compose.material3.Shapes(
     extraSmall = RoundedCornerShape(12.dp),
@@ -108,6 +118,9 @@ private val SqlPulseShapes = androidx.compose.material3.Shapes(
     medium = RoundedCornerShape(12.dp),
     large = RoundedCornerShape(16.dp),
     extraLarge = RoundedCornerShape(24.dp),
+    largeIncreased = RoundedCornerShape(20.dp),
+    extraLargeIncreased = RoundedCornerShape(28.dp),
+    extraExtraLarge = RoundedCornerShape(32.dp),
 )
 
 /**
@@ -204,8 +217,12 @@ fun SqlPulseTheme(
         LocalSemanticColors provides semantic,
         LocalGridFontScale provides gridFontScale,
     ) {
-        MaterialTheme(
+        // The expressive theme for its motion: spring-based specs that the components (and the
+        // app's own transitions, through MaterialTheme.motionScheme) share. Every other part —
+        // colour, type, shape — is still the app's own, so nothing falls back to Material's.
+        MaterialExpressiveTheme(
             colorScheme = if (dark) DarkScheme else LightScheme,
+            motionScheme = MotionScheme.expressive(),
             typography = SqlPulseTypography,
             shapes = SqlPulseShapes,
             content = content,

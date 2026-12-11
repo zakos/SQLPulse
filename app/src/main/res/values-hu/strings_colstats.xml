@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="colstats_title">Oszlop összesítése</string>
-    <string name="colstats_based_on">A betöltött %1$d sor alapján</string>
+    <plurals name="colstats_based_on">
+        <item quantity="one">A betöltött %1$d sor alapján</item>
+        <item quantity="other">A betöltött %1$d sor alapján</item>
+    </plurals>
     <string name="colstats_count">Darab</string>
     <string name="colstats_nonnull">Nem NULL</string>
     <string name="colstats_distinct">Különböző</string>

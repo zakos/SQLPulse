@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connection_delete_title">Törlöd a kapcsolatot?</string>
+    <string name="connection_delete_body">A(z) %1$s kapcsolattal együtt törlődnek a mentett jelszavai, a rögzített kiszolgálókulcsa és a lekérdezési előzményei. Nem vonható vissza.</string>
+    <string name="connection_delete_body_file">A(z) %1$s kapcsolattal együtt törlődik a fájl appbeli másolata és a lekérdezési előzmények. Az eredeti fájl nem változik. Nem vonható vissza.</string>
+    <string name="keybar_show">%1$s a gombsoron</string>
+</resources>

@@ -59,6 +59,14 @@ class EditorPrefsRepository @Inject constructor(
         context.editorStore.edit { it[KEY_BAR] = KeyBar.encode(config) }
     }
 
+    /**
+     * Changes the bar from what is stored, inside one edit: two taps that both read the bar before
+     * either write landed would otherwise each start from the old bar, and the first would be lost.
+     */
+    suspend fun updateKeyBar(change: (KeyBarConfig) -> KeyBarConfig) {
+        context.editorStore.edit { it[KEY_BAR] = KeyBar.encode(change(KeyBar.decode(it[KEY_BAR]))) }
+    }
+
     /** Back to the shipped bar: forgetting the setting is what makes later additions show up. */
     suspend fun resetKeyBar() {
         context.editorStore.edit { it.remove(KEY_BAR) }

@@ -39,10 +39,16 @@
     <string name="export_hint_tsv">tabos</string>
     <string name="export_hint_json">tömb</string>
     <string name="export_hint_sql">INSERT</string>
-    <string name="export_rows_on_screen">%1$d sor, úgy, ahogy a képernyőn látszik</string>
+    <plurals name="export_rows_on_screen">
+        <item quantity="one">%1$d sor, úgy, ahogy a képernyőn látszik</item>
+        <item quantity="other">%1$d sor, úgy, ahogy a képernyőn látszik</item>
+    </plurals>
     <string name="export_temp_note">A fájl csak a megosztás idejéig létezik: a következő indításkor és zároláskor törlődik.</string>
     <string name="export_share">Megosztás…</string>
-    <string name="import_file_summary">fájl · %1$d oszlop</string>
+    <plurals name="import_file_summary">
+        <item quantity="one">fájl · %1$d oszlop</item>
+        <item quantity="other">fájl · %1$d oszlop</item>
+    </plurals>
     <string name="import_stat_rows">sor</string>
     <string name="import_stat_columns">oszlop párosítva</string>
     <string name="import_left_out">— kimarad</string>

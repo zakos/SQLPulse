@@ -22,11 +22,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import hu.laurel.sqlpulse.ui.query.SqlVisualTransformation
+import hu.laurel.sqlpulse.ui.query.rememberSqlHighlighting
 import hu.laurel.sqlpulse.ui.theme.LocalSemanticColors
 import hu.laurel.sqlpulse.ui.theme.MonoStyles
 import hu.laurel.sqlpulse.ui.theme.Shapes
@@ -99,15 +98,7 @@ fun DialogHeading(title: String, subtitle: String? = null, danger: Boolean = fal
 @Composable
 fun SqlBlock(statement: String, modifier: Modifier = Modifier) {
     val semantic = LocalSemanticColors.current
-    val highlight = SqlVisualTransformation(
-        plain = MaterialTheme.colorScheme.onSurface,
-        keyword = MaterialTheme.colorScheme.primary,
-        string = semantic.success,
-        number = semantic.cellNumber,
-        comment = semantic.cellNull,
-        identifier = semantic.cellDate,
-        parameter = semantic.warning,
-    )
+    val highlight = rememberSqlHighlighting()
     val lines = if ('\n' in statement) statement.lines() else StatementLayout.lines(statement)
     Column(
         modifier = modifier
@@ -119,7 +110,7 @@ fun SqlBlock(statement: String, modifier: Modifier = Modifier) {
         lines.forEach { line ->
             val condition = StatementLayout.isCondition(line)
             Text(
-                text = highlight.filter(AnnotatedString(line)).text,
+                text = highlight.annotate(line),
                 style = MonoStyles.cell.copy(lineHeight = 22.sp),
                 modifier = Modifier
                     .fillMaxWidth()

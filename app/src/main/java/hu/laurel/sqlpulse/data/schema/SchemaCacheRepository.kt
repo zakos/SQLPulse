@@ -344,6 +344,24 @@ class SchemaCacheRepository @Inject constructor(
                     )
                 },
             )
+            // The structure's date lives on the table's row. A table opened before its database's
+            // list was captured (or created since) has none, and the UPDATE below would then mark
+            // nothing: offline the structure would be missing, and online it would be captured
+            // again on every open. So the row is added, dated 0 because no list read it — the list's
+            // own date (MAX(capturedAt)) stays what it was, and with no list at all it still reads
+            // as never captured, so the next list read is not skipped.
+            if (cache.tables(connectionId, db).none { it.name == table }) {
+                cache.upsertTables(
+                    listOf(
+                        CachedTableEntity(
+                            connectionId = connectionId, database = db, name = table,
+                            kind = TableKind.TABLE.name, approximateRows = null, comment = null,
+                            engine = null, collation = null, dataBytes = null, indexBytes = null,
+                            capturedAt = 0, structureCapturedAt = null, checksCapturedAt = null,
+                        ),
+                    ),
+                )
+            }
             cache.markStructureCaptured(connectionId, db, table, capturedAt)
         }
     }

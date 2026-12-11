@@ -21,7 +21,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -66,7 +68,7 @@ fun ExportSheet(
     var full by remember { mutableStateOf(false) }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(),
+        sheetState = rememberBottomSheetState(SheetValue.Hidden),
         shape = Shapes.sheet,
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
@@ -140,7 +142,7 @@ fun ExportSheetContent(
         if (fullAvailable) {
             Column(modifier = Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                 ScopeOption(
-                    label = stringResource(R.string.export_scope_screen, rowCount),
+                    label = pluralStringResource(R.plurals.export_scope_screen, rowCount, rowCount),
                     selected = !full,
                     onClick = { onFullChange(false) },
                 )
@@ -157,7 +159,7 @@ fun ExportSheetContent(
             }
         } else {
             Text(
-                stringResource(R.string.export_rows_on_screen, rowCount),
+                pluralStringResource(R.plurals.export_rows_on_screen, rowCount, rowCount),
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
             )
         }

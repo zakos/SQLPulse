@@ -8,7 +8,7 @@ import java.net.ServerSocket
 import java.security.KeyPair
 import java.security.PrivateKey
 import java.security.PublicKey
-import net.schmizz.sshj.AndroidConfig
+import net.schmizz.sshj.DefaultConfig
 import net.schmizz.sshj.SSHClient
 import net.schmizz.sshj.common.KeyType
 import net.schmizz.sshj.connection.channel.direct.LocalPortForwarder
@@ -118,7 +118,18 @@ class SshTunnel(
         jumpClient?.connection?.keepAlive?.keepAliveInterval = KEEPALIVE_SECONDS
     }
 
-    private fun newClient(): SSHClient = SSHClient(AndroidConfig()).apply {
+    /**
+     * sshj's DefaultConfig, not its AndroidConfig.
+     *
+     * AndroidConfig narrows the key algorithms to ssh-ed25519, ssh-rsa and ssh-dss, for Android
+     * versions that had no elliptic curves. On a current server that breaks two things: an ECDSA
+     * key (which the key store accepts) cannot sign at all, and RSA can only sign with SHA-1
+     * ("ssh-rsa"), which OpenSSH refuses since 8.8 — for user keys and for an RSA host key alike.
+     * The full Bouncy Castle that [CryptoProviders] installs has everything DefaultConfig asks for
+     * (rsa-sha2-256/512, the NIST curves), and AndroidConfig's only other act, registering
+     * SpongyCastle, finds nothing in this app.
+     */
+    private fun newClient(): SSHClient = SSHClient(DefaultConfig()).apply {
         addHostKeyVerifier(verifier)
         connectTimeout = config.connectTimeoutMs
         timeout = config.connectTimeoutMs

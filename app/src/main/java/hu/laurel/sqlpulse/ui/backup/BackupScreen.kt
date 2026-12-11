@@ -8,6 +8,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,17 +19,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -37,27 +33,28 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.laurel.sqlpulse.R
+import hu.laurel.sqlpulse.ui.components.PasswordField
+import hu.laurel.sqlpulse.ui.components.BackButton
 import hu.laurel.sqlpulse.data.backup.BackupFile
 import hu.laurel.sqlpulse.data.backup.MergeDecision
 import hu.laurel.sqlpulse.data.backup.MergeResolution
 import hu.laurel.sqlpulse.data.backup.PassphrasePolicy
 import hu.laurel.sqlpulse.ui.components.HairlineCard
+import hu.laurel.sqlpulse.ui.components.ProgressStrip
 import hu.laurel.sqlpulse.ui.components.SectionCaption
 import hu.laurel.sqlpulse.ui.theme.LocalSemanticColors
 import hu.laurel.sqlpulse.ui.theme.Shapes
 import hu.laurel.sqlpulse.ui.theme.Spacing
 import hu.laurel.sqlpulse.ui.theme.sqlPulseTopBarColors
-import java.text.DateFormat
-import java.util.Date
 
 /**
  * Carry the configuration to another device, and put one back (§9).
@@ -98,12 +95,7 @@ fun BackupScreenContent(
                 colors = sqlPulseTopBarColors(),
                 title = { Text(stringResource(R.string.backup_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.Default.ArrowBack,
-                            contentDescription = stringResource(R.string.cancel),
-                        )
-                    }
+                    BackButton(onClick = onBack)
                 },
             )
         },
@@ -123,7 +115,7 @@ fun BackupScreenContent(
             )
 
             if (state.busy) {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                ProgressStrip()
                 Text(
                     text = stringResource(R.string.backup_working),
                     style = MaterialTheme.typography.bodySmall,
@@ -181,20 +173,16 @@ private fun ExportSection(
             onClick = { viewModel.setIncludeSecrets(true) },
         )
 
-        OutlinedTextField(
+        PasswordField(
             value = state.exportPassphrase,
             onValueChange = viewModel::setExportPassphrase,
             label = { Text(stringResource(R.string.backup_passphrase)) },
-            visualTransformation = PasswordVisualTransformation(),
-            singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
-        OutlinedTextField(
+        PasswordField(
             value = state.exportConfirmation,
             onValueChange = viewModel::setExportConfirmation,
             label = { Text(stringResource(R.string.backup_passphrase_confirm)) },
-            visualTransformation = PasswordVisualTransformation(),
-            singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
         state.exportProblem?.let { problem ->
@@ -229,6 +217,7 @@ private fun ExportSection(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ImportSection(
     state: BackupUiState,
@@ -278,12 +267,10 @@ private fun ImportSection(
         }
 
         if (state.stage == ImportStage.FILE_CHOSEN) {
-            OutlinedTextField(
+            PasswordField(
                 value = state.importPassphrase,
                 onValueChange = viewModel::setImportPassphrase,
                 label = { Text(stringResource(R.string.backup_passphrase)) },
-                visualTransformation = PasswordVisualTransformation(),
-                singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             Button(
@@ -299,7 +286,7 @@ private fun ImportSection(
             if (state.decisions.isEmpty()) {
                 Text(stringResource(R.string.backup_nothing_inside), color = semantic.textSecondary)
             } else {
-                Text(stringResource(R.string.backup_ready, state.importable))
+                Text(pluralStringResource(R.plurals.backup_ready, state.importable, state.importable))
             }
 
             if (state.conflicts.isNotEmpty()) {
@@ -312,7 +299,9 @@ private fun ImportSection(
                     style = MaterialTheme.typography.bodySmall,
                     color = semantic.textSecondary,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                // Three "All: …" chips are wider than a phone; a plain Row pushed the last one
+                // off-screen, so it could not be chosen. FlowRow wraps it onto a second line.
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                     MergeResolution.entries.forEach { resolution ->
                         FilterChip(
                             selected = state.defaultResolution == resolution,
@@ -370,8 +359,9 @@ private fun ImportSection(
             }
             if (outcome.connectionsMissingKey > 0) {
                 Text(
-                    text = stringResource(
-                        R.string.backup_import_missing_key,
+                    text = pluralStringResource(
+                        R.plurals.backup_import_missing_key,
+                        outcome.connectionsMissingKey,
                         outcome.connectionsMissingKey,
                     ),
                     style = MaterialTheme.typography.bodySmall,
@@ -385,12 +375,13 @@ private fun ImportSection(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ConflictRow(decision: MergeDecision, onChoose: (MergeResolution) -> Unit) {
     val semantic = LocalSemanticColors.current
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         Text(decision.sourceName, style = MaterialTheme.typography.bodyMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
             MergeResolution.entries.forEach { resolution ->
                 FilterChip(
                     selected = decision.resolution == resolution,

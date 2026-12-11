@@ -4,7 +4,10 @@
     <string name="datacompare_stat_only_a">only in A</string>
     <string name="datacompare_stat_only_b">only in B</string>
     <string name="datacompare_stat_identical">identical</string>
-    <string name="datacompare_rows">%1$d rows</string>
+    <plurals name="datacompare_rows">
+        <item quantity="one">%1$d row</item>
+        <item quantity="other">%1$d rows</item>
+    </plurals>
     <string name="datacompare_identical">The two sides are identical as far as this comparison can see.</string>
     <string name="datacompare_partial">Only part of the result is compared: A has %1$d rows, B has %2$d rows.</string>
     <string name="datacompare_query_differs">The two sides did not run the same query, so a difference may come from the query rather than the data.</string>

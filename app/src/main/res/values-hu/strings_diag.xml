@@ -16,7 +16,6 @@
     <string name="plan_label_rows_produced">továbbadott sor</string>
     <string name="plan_label_filtered">a feltétel ennyit tart meg</string>
     <string name="plan_label_cost">költség</string>
-    <string name="plan_label_possible_keys">szóba jöhető indexek</string>
     <string name="plan_condition">Feltétel</string>
 
     <string name="plan_flag_covering">Az index önmagában megválaszolja; a táblához hozzá sem nyúl.</string>

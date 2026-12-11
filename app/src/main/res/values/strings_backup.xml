@@ -28,7 +28,10 @@
     <string name="backup_file_with_secrets">Carries passwords and private keys</string>
     <string name="backup_file_without_secrets">Settings only — no passwords, no private keys</string>
     <string name="backup_unlock">Unlock and preview</string>
-    <string name="backup_ready">Ready to import %1$d connections.</string>
+    <plurals name="backup_ready">
+        <item quantity="one">Ready to import %1$d connection.</item>
+        <item quantity="other">Ready to import %1$d connections.</item>
+    </plurals>
     <string name="backup_nothing_inside">This backup is empty — there is nothing to import.</string>
 
     <string name="backup_conflicts_title">Names you already have</string>
@@ -48,7 +51,10 @@
     <string name="backup_import_done">Imported %1$d connections (%2$d replaced, %3$d skipped) and %4$d saved queries.</string>
     <string name="backup_import_keys">%1$d SSH keys were imported and re-sealed on this device.</string>
     <string name="backup_import_keys_absent">%1$d SSH keys were described but not carried: this was a settings-only backup. Import them again by hand.</string>
-    <string name="backup_import_missing_key">%1$d connections name an SSH key this device does not have. Open each one and attach a key before connecting.</string>
+    <plurals name="backup_import_missing_key">
+        <item quantity="one">%1$d connection names an SSH key this device does not have. Open it and attach a key before connecting.</item>
+        <item quantity="other">%1$d connections name an SSH key this device does not have. Open each one and attach a key before connecting.</item>
+    </plurals>
 
     <string name="backup_error_not_a_backup">That file is not a SQLPulse backup.</string>
     <string name="backup_error_future_version">This backup was written by a newer version of SQLPulse (format %1$d; this build reads up to %2$d). Update the app and try again.</string>
@@ -57,6 +63,5 @@
     <string name="backup_error_failed">The backup could not be completed: %1$s</string>
     <string name="backup_working">Working…</string>
 
-    <string name="settings_backup">Backup</string>
     <string name="settings_open_backup">Backup and restore</string>
 </resources>

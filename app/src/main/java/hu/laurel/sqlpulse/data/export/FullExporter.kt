@@ -6,7 +6,6 @@ import hu.laurel.sqlpulse.data.sql.QueryExecutor
 import hu.laurel.sqlpulse.data.sql.SqlSessionManager
 import hu.laurel.sqlpulse.data.sql.dialect.DatabaseEngine
 import hu.laurel.sqlpulse.di.IoDispatcher
-import java.io.File
 import java.sql.Connection
 import java.sql.PreparedStatement
 import javax.inject.Inject

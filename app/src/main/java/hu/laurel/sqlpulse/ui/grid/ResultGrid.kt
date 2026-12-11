@@ -2,11 +2,9 @@ package hu.laurel.sqlpulse.ui.grid
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -48,11 +46,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -69,6 +67,7 @@ import hu.laurel.sqlpulse.data.sql.CellValue
 import hu.laurel.sqlpulse.data.sql.ColumnMeta
 import hu.laurel.sqlpulse.data.sql.ColumnSort
 import hu.laurel.sqlpulse.data.sql.ResultTable
+import hu.laurel.sqlpulse.ui.copyToClipboard
 import hu.laurel.sqlpulse.ui.theme.LocalGridFontScale
 import hu.laurel.sqlpulse.ui.theme.LocalSemanticColors
 import hu.laurel.sqlpulse.ui.theme.MonoStyles
@@ -139,7 +138,7 @@ fun ResultGrid(
             (Outliers.analyzeColumn(table, column) as? OutlierOutcome.Report)?.outlierRows.orEmpty()
         }
     }
-    val clipboard = LocalClipboardManager.current
+    val context = LocalContext.current
     statsColumn?.let { index ->
         val stats = remember(table, index) { ColumnStatsComputer.compute(table, index) }
         if (stats == null) {
@@ -148,7 +147,7 @@ fun ResultGrid(
             ColumnStatsSheet(
                 columnLabel = table.columns[index].label,
                 stats = stats,
-                onCopy = { clipboard.setText(AnnotatedString(it)) },
+                onCopy = { context.copyToClipboard(it) },
                 onDismiss = { statsColumn = null },
                 highlightOutliers = index in highlighted,
                 onHighlightOutliersChange = { on -> highlighted = if (on) highlighted + index else highlighted - index },
@@ -208,6 +207,7 @@ fun ResultGrid(
                             onClick = {
                                 onCellClick(CellSelection(rowIndex, column, row.first()))
                             },
+                            onLongClick = { onRowLongPress(rowIndex) },
                         )
                     }
                     Row(modifier = Modifier.horizontalScroll(horizontal)) {
@@ -220,7 +220,14 @@ fun ResultGrid(
                                 modifier = Modifier
                                     .width(widthOf(index))
                                     .outlierMark(rowIndex in outlierRows[index].orEmpty())
-                                    .clickable { onCellClick(CellSelection(rowIndex, column, cell)) }
+                                    // The cells cover the row, and a cell's tap takes the press
+                                    // from the row under it: each cell passes a long press on to
+                                    // the row, or the row sheet could only be reached past the
+                                    // last column.
+                                    .combinedClickable(
+                                        onClick = { onCellClick(CellSelection(rowIndex, column, cell)) },
+                                        onLongClick = { onRowLongPress(rowIndex) },
+                                    )
                                     .padding(horizontal = Spacing.s, vertical = Spacing.xs),
                             )
                         }
@@ -234,8 +241,8 @@ fun ResultGrid(
                     text = when {
                         loadingMore -> stringResource(R.string.grid_loading_more)
                         totalRows != null -> stringResource(R.string.grid_loaded_of, table.rowCount, totalRows)
-                        table.truncated -> stringResource(R.string.grid_truncated, table.rowCount)
-                        else -> stringResource(R.string.grid_loaded, table.rowCount)
+                        table.truncated -> pluralStringResource(R.plurals.grid_truncated, table.rowCount, table.rowCount)
+                        else -> pluralStringResource(R.plurals.grid_loaded, table.rowCount, table.rowCount)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = semantic.textSecondary,
@@ -387,7 +394,14 @@ private fun HeaderCell(
 }
 
 @Composable
-private fun StickyCell(column: ColumnMeta, value: CellValue, width: Dp, outlier: Boolean = false, onClick: () -> Unit) {
+private fun StickyCell(
+    column: ColumnMeta,
+    value: CellValue,
+    width: Dp,
+    outlier: Boolean = false,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+) {
     val semantic = LocalSemanticColors.current
     Box(
         modifier = Modifier
@@ -411,7 +425,7 @@ private fun StickyCell(column: ColumnMeta, value: CellValue, width: Dp, outlier:
                     size = Size(6.dp.toPx(), size.height),
                 )
             }
-            .clickable(onClick = onClick)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = Spacing.s, vertical = Spacing.xs),
         contentAlignment = Alignment.CenterStart,
     ) {

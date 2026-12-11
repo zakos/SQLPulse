@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tunnel failure messages; a file of their own so they do not collide with other edits. -->
+<resources>
+    <string name="error_auth_rejected_password">Az SSH szerver elutasította a felhasználónevet vagy a jelszót. Ellenőrizd mindkettőt, és azt, hogy a szerver enged-e jelszavas belépést ennek a felhasználónak.</string>
+</resources>

@@ -34,7 +34,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -57,7 +56,8 @@ import hu.laurel.sqlpulse.ui.components.InfoBadge
 import hu.laurel.sqlpulse.ui.components.SectionCaption
 import hu.laurel.sqlpulse.ui.copyToClipboard
 import hu.laurel.sqlpulse.ui.durationUnits
-import hu.laurel.sqlpulse.ui.query.SqlVisualTransformation
+import hu.laurel.sqlpulse.ui.query.SqlHighlighting
+import hu.laurel.sqlpulse.ui.query.rememberSqlHighlighting
 import hu.laurel.sqlpulse.data.sql.dialect.DatabaseEngine
 import hu.laurel.sqlpulse.ui.engine.LocalEngineFeatures
 import hu.laurel.sqlpulse.ui.theme.LocalSemanticColors
@@ -388,15 +388,7 @@ fun SlowPanel(
                 SlowEmpty(R.string.slow_empty_title, R.string.slow_empty_body, onRefresh, Modifier)
             } else {
                 val semantic = LocalSemanticColors.current
-                val highlight = SqlVisualTransformation(
-                    plain = MaterialTheme.colorScheme.onSurface,
-                    keyword = MaterialTheme.colorScheme.primary,
-                    string = semantic.success,
-                    number = semantic.cellNumber,
-                    comment = semantic.cellNull,
-                    identifier = semantic.cellDate,
-                    parameter = semantic.warning,
-                )
+                val highlight = rememberSqlHighlighting()
                 LazyColumn(
                     contentPadding = ListPadding,
                     verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -429,7 +421,7 @@ private fun SlowEmpty(@StringRes title: Int, @StringRes body: Int, onRefresh: ()
 }
 
 @Composable
-private fun SlowCard(statement: SlowStatement, highlight: SqlVisualTransformation, onOpenInEditor: (String) -> Unit) {
+private fun SlowCard(statement: SlowStatement, highlight: SqlHighlighting, onOpenInEditor: (String) -> Unit) {
     val semantic = LocalSemanticColors.current
     val context = LocalContext.current
     var copied by remember { mutableStateOf(false) }
@@ -474,7 +466,7 @@ private fun SlowCard(statement: SlowStatement, highlight: SqlVisualTransformatio
             }
         }
         Text(
-            highlight.filter(AnnotatedString(statement.digestText)).text,
+            highlight.annotate(statement.digestText),
             style = MonoStyles.cell.copy(fontSize = 12.sp),
             maxLines = 4,
             overflow = TextOverflow.Ellipsis,

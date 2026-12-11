@@ -23,8 +23,6 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -36,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -50,6 +49,8 @@ import hu.laurel.sqlpulse.data.csv.MappingIssue
 import hu.laurel.sqlpulse.data.csv.MappingIssueKind
 import hu.laurel.sqlpulse.data.format.LocaleFormat
 import hu.laurel.sqlpulse.ui.appLocale
+import hu.laurel.sqlpulse.ui.components.AppMenu
+import hu.laurel.sqlpulse.ui.components.AppMenuItem
 import hu.laurel.sqlpulse.ui.components.DialogButtons
 import hu.laurel.sqlpulse.ui.components.DialogCard
 import hu.laurel.sqlpulse.ui.components.DialogHeading
@@ -82,7 +83,7 @@ fun ImportPlanCard(
     DialogCard {
         DialogHeading(
             title = stringResource(R.string.import_title, table),
-            subtitle = stringResource(R.string.import_file_summary, fileColumns).uppercase(),
+            subtitle = pluralStringResource(R.plurals.import_file_summary, fileColumns, fileColumns).uppercase(),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
             ImportStat(LocaleFormat.integer(plan.rowCount.toLong(), appLocale()), stringResource(R.string.import_stat_rows), Modifier.weight(1f))
@@ -114,13 +115,15 @@ fun ImportPlanCard(
             ImportPreview(header = CsvMapping.previewHeader(plan), rows = preview)
         }
         if (plan.table.malformedRows > 0) {
-            DialogNote(stringResource(R.string.import_malformed, plan.table.malformedRows), Icons.Default.Warning, semantic.warning)
+            val malformed = plan.table.malformedRows
+            DialogNote(pluralStringResource(R.plurals.import_malformed, malformed, malformed), Icons.Default.Warning, semantic.warning)
         }
         // A handful is enough to act on; the rest shows as the first ones are fixed.
         issues.take(MAX_ISSUES).forEach { ImportIssueLine(it) }
         if (issues.size > MAX_ISSUES) {
+            val more = issues.size - MAX_ISSUES
             Text(
-                stringResource(R.string.import_issue_more, issues.size - MAX_ISSUES),
+                pluralStringResource(R.plurals.import_issue_more, more, more),
                 style = MaterialTheme.typography.bodySmall,
                 color = semantic.textSecondary,
             )
@@ -239,8 +242,8 @@ private fun ColumnPicker(
             )
             Icon(Icons.Default.ExpandMore, contentDescription = null, tint = semantic.textSecondary, modifier = Modifier.size(18.dp))
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(
+        AppMenu(expanded = open, onDismissRequest = { open = false }) {
+            AppMenuItem(
                 text = { Text(stringResource(R.string.import_left_out), style = MonoStyles.cell, color = semantic.textSecondary) },
                 onClick = {
                     open = false
@@ -248,7 +251,7 @@ private fun ColumnPicker(
                 },
             )
             options.forEach { (name, type) ->
-                DropdownMenuItem(
+                AppMenuItem(
                     text = {
                         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
                             Text(name, style = MonoStyles.cell, color = MaterialTheme.colorScheme.onSurface)

@@ -12,8 +12,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -102,20 +100,13 @@ fun ConnectionTitle(
                     )
                 }
             }
-            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            AppMenu(expanded = open, onDismissRequest = { open = false }) {
                 databases.forEach { candidate ->
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                candidate,
-                                style = MonoStyles.cell,
-                                color = if (candidate == database) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface
-                                },
-                            )
-                        },
+                    AppMenuItem(
+                        // The database in use is the selected entry, so the menu opens on where
+                        // the user already is.
+                        selected = candidate == database,
+                        text = { Text(candidate, style = MonoStyles.cell) },
                         onClick = {
                             open = false
                             onSelectDatabase(candidate)

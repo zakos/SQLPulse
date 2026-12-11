@@ -10,12 +10,18 @@
     </plurals>
     <string name="outliers_none">Nincs kiugró érték</string>
     <string name="outliers_fences">Határok %1$s … %2$s</string>
-    <string name="outliers_not_enough">Csak %1$d érték van: a kiugró értékekhez legalább 4 kell.</string>
+    <plurals name="outliers_not_enough">
+        <item quantity="one">Csak %1$d érték van: a kiugró értékekhez legalább 4 kell.</item>
+        <item quantity="other">Csak %1$d érték van: a kiugró értékekhez legalább 4 kell.</item>
+    </plurals>
     <string name="outliers_row">%1$d. sor</string>
     <string name="outliers_rule_both">IQR + z</string>
     <string name="outliers_rule_iqr">IQR</string>
     <string name="outliers_rule_z">robusztus z</string>
-    <string name="outliers_more">… és még %1$d (az Összes másolása ezeket is tartalmazza)</string>
+    <plurals name="outliers_more">
+        <item quantity="one">… és még %1$d (az Összes másolása ezeket is tartalmazza)</item>
+        <item quantity="other">… és még %1$d (az Összes másolása ezeket is tartalmazza)</item>
+    </plurals>
     <string name="outliers_copy_all">Összes másolása</string>
     <string name="outliers_highlight">Kiugró értékek jelölése a rácsban</string>
     <plurals name="chart_outliers">
