@@ -92,6 +92,9 @@ object SchemaV1 {
                 ON UPDATE NO ACTION ON DELETE CASCADE
         )
         """.trimIndent(),
+        // Room creates the entity's index together with the table; without it Room's own schema
+        // check refuses the migrated file (RoomMigrationTest).
+        "CREATE INDEX IF NOT EXISTS `index_saved_query_connectionId` ON `saved_query` (`connectionId`)",
     )
 
     const val INSERT_SSH_KEY =
