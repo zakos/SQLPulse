@@ -113,7 +113,9 @@ fun SettingsScreenContent(
                         value = settings.defaultRowLimit.toFloat(),
                         onValueChange = { viewModel.setRowLimit(it.toInt()) },
                         valueRange = 50f..5000f,
-                        steps = 19,
+                        // Steps of 50. Nineteen steps made them 247.5 rows apart: the slider offered
+                        // 297, 545, … and could never go back to the default 500.
+                        steps = 98,
                     )
                 },
                 {
