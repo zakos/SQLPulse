@@ -49,6 +49,7 @@ import hu.laurel.sqlpulse.ssh.TunnelState
 import hu.laurel.sqlpulse.ui.components.ColorRail
 import hu.laurel.sqlpulse.ui.components.HairlineCard
 import hu.laurel.sqlpulse.ui.components.InfoBadge
+import hu.laurel.sqlpulse.ui.components.color
 import hu.laurel.sqlpulse.ui.components.StatusDot
 import hu.laurel.sqlpulse.ui.components.StepIndicator
 import hu.laurel.sqlpulse.ui.theme.ConnectionColor
@@ -116,12 +117,7 @@ internal fun ConnectionCard(
                     )
                     // Each environment keeps one colour everywhere it is named: development the
                     // accent, test amber, production red.
-                    val environmentColor = when (environment) {
-                        ConnectionEnvironment.DEVELOPMENT -> MaterialTheme.colorScheme.primary
-                        ConnectionEnvironment.TEST -> semantic.warning
-                        ConnectionEnvironment.PRODUCTION -> semantic.production
-                        ConnectionEnvironment.UNSET -> null
-                    }
+                    val environmentColor = environment.color()
                     if (environmentColor != null) {
                         InfoBadge(stringResource(environment.label()), environmentColor)
                     }

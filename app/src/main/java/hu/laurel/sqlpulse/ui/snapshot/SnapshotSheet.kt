@@ -56,10 +56,10 @@ import hu.laurel.sqlpulse.data.snapshot.ResultDiff
 import hu.laurel.sqlpulse.data.snapshot.RowChangeKind
 import hu.laurel.sqlpulse.data.snapshot.RowDiff
 import hu.laurel.sqlpulse.data.snapshot.SnapshotOrigin
-import hu.laurel.sqlpulse.data.connection.ConnectionEnvironment
 import hu.laurel.sqlpulse.data.sql.CellValue
 import hu.laurel.sqlpulse.ui.components.ColorRail
 import hu.laurel.sqlpulse.ui.components.InfoBadge
+import hu.laurel.sqlpulse.ui.components.color
 import hu.laurel.sqlpulse.ui.connections.shortLabel
 import hu.laurel.sqlpulse.ui.grid.asText
 import hu.laurel.sqlpulse.ui.theme.ConnectionColor
@@ -254,14 +254,6 @@ internal fun DiffBody(diff: ResultDiff, onPickKey: ((List<String>) -> Unit)? = n
 private fun sideColor(origin: SnapshotOrigin?, fallback: Color): Color =
     origin?.colorName?.let { ConnectionColor.fromName(it).value } ?: fallback
 
-@Composable
-private fun environmentColor(environment: ConnectionEnvironment): Color? = when (environment) {
-    ConnectionEnvironment.DEVELOPMENT -> MaterialTheme.colorScheme.primary
-    ConnectionEnvironment.TEST -> LocalSemanticColors.current.warning
-    ConnectionEnvironment.PRODUCTION -> LocalSemanticColors.current.production
-    ConnectionEnvironment.UNSET -> null
-}
-
 /** One side of a cross-connection comparison: letter, connection, environment, database, rows, time. */
 @Composable
 private fun SideCard(letter: String, origin: SnapshotOrigin, rows: Int, time: String) {
@@ -290,7 +282,7 @@ private fun SideCard(letter: String, origin: SnapshotOrigin, rows: Int, time: St
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
-                environmentColor(origin.environment)?.let {
+                origin.environment.color()?.let {
                     InfoBadge(stringResource(origin.environment.shortLabel()), it)
                 }
             }
