@@ -10,7 +10,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.semantics.SemanticsNode
@@ -18,6 +20,7 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -106,25 +109,40 @@ abstract class FlowTest {
     /**
      * The text field labelled [label]: a Material field carries its label in its own semantics; a
      * [hu.laurel.sqlpulse.ui.components.LabeledField] draws it as a text above the box, so there
-     * the field is the first one under that text, in the same window.
+     * the field is the first one after that text in reading order.
      */
     protected fun field(label: String): SemanticsNodeInteraction {
         val own = compose.onAllNodes(hasSetTextAction() and hasText(label)).fetchSemanticsNodes()
         if (own.size == 1) return compose.onNode(hasSetTextAction() and hasText(label))
-        val caption = compose.onAllNodes(hasText(label) and !hasSetTextAction(), useUnmergedTree = true)
-            .fetchSemanticsNodes().first()
-        val root = caption.rootId()
-        val target = compose.onAllNodes(hasSetTextAction(), useUnmergedTree = true).fetchSemanticsNodes()
-            .filter { it.rootId() == root && it.boundsInRoot.top >= caption.boundsInRoot.bottom - 1f }
-            .minByOrNull { it.boundsInRoot.top }
-            ?: error("no text field under '$label'")
-        return compose.onNode(SemanticsMatcher("field under '$label'") { it.id == target.id }, useUnmergedTree = true)
+        return after(label, "text field") { SemanticsActions.SetText in it.config }
     }
 
-    private fun SemanticsNode.rootId(): Int {
-        var node = this
-        while (true) node = node.parent ?: return node.id
+    /** One option of a segmented choice (a group of radio buttons) showing [label]. */
+    protected fun option(label: String): SemanticsNodeInteraction =
+        compose.onNode(hasText(label) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
+
+    /** The switch of the settings row named [label]: the row draws its name, then the switch. */
+    protected fun switchBeside(label: String): SemanticsNodeInteraction =
+        after(label, "switch") { it.config.getOrNull(SemanticsProperties.Role) == Role.Switch }
+
+    /**
+     * The first node after the text [caption] in reading order (depth first, as the screen reader
+     * walks it) that satisfies [wanted]. Positions would not do: a node scrolled out of view has
+     * empty bounds.
+     */
+    private fun after(caption: String, what: String, wanted: (SemanticsNode) -> Boolean): SemanticsNodeInteraction {
+        val order = compose.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes()
+            .flatMap { it.depthFirst() }
+        val start = order.indexOfFirst { node ->
+            node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == caption } == true &&
+                SemanticsActions.SetText !in node.config
+        }
+        check(start >= 0) { "no text '$caption'" }
+        val target = order.drop(start + 1).firstOrNull(wanted) ?: error("no $what after '$caption'")
+        return compose.onNode(SemanticsMatcher("$what after '$caption'") { it.id == target.id }, useUnmergedTree = true)
     }
+
+    private fun SemanticsNode.depthFirst(): List<SemanticsNode> = listOf(this) + children.flatMap { it.depthFirst() }
 
     companion object {
         /** A node whose click action carries [label]: keys and rows that are only icons or have no text of their own. */
