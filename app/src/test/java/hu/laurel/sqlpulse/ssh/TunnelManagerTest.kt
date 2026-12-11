@@ -25,6 +25,7 @@ import io.mockk.every
 import io.mockk.mockk
 import java.net.ServerSocket
 import java.util.Collections
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -82,7 +83,9 @@ class TunnelManagerTest {
         keys = SshKeyRepository(context, db.sshKeys(), keystore.crypto, keystore.unlock, Dispatchers.IO)
         connections = newConnectionRepository(keystore)
         manager = newManager(connections, keys, scope)
-        scope.launch { manager.state.collect { states += it } }
+        // Unconfined, so the collector runs inside each assignment to the state and sees every
+        // step; on a pool thread a StateFlow hands over only the latest value and drops the rest.
+        scope.launch(Dispatchers.Unconfined) { manager.state.collect { states += it } }
     }
 
     @After
@@ -220,10 +223,16 @@ class TunnelManagerTest {
         val key = keys.generate("k")
         val ssh = ssh(EmbeddedSshServer(authorizedKeys = listOf(SshKeyParser.publicKeyFrom(key.publicKey))))
         val id = save(tunnelled(ssh).copy(sshAuthMethod = "KEY", sshKeyId = key.id))
-        coEvery { keystore.unlock.authenticate(any(), any(), any()) } throws UnlockCancelledException()
+        // Waiting for Unlocking on the state itself would race: a StateFlow keeps only the latest
+        // value, and the cancel can move it on to Disconnected before the test looks.
+        val asked = CompletableDeferred<Unit>()
+        coEvery { keystore.unlock.authenticate(any(), any(), any()) } answers {
+            asked.complete(Unit)
+            throw UnlockCancelledException()
+        }
 
         manager.connect(id)
-        withTimeout(TIMEOUT) { manager.state.first { it is TunnelState.Unlocking } }
+        withTimeout(TIMEOUT) { asked.await() }
         withTimeout(TIMEOUT) { manager.state.first { it is TunnelState.Disconnected } }
         assertTrue(states.none { it is TunnelState.Failed })
     }
