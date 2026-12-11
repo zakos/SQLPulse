@@ -125,6 +125,10 @@ abstract class FlowTest {
     protected fun switchBeside(label: String): SemanticsNodeInteraction =
         after(label, "switch") { it.config.getOrNull(SemanticsProperties.Role) == Role.Switch }
 
+    /** The slider set in under the settings row named [label]. */
+    protected fun sliderBelow(label: String): SemanticsNodeInteraction =
+        after(label, "slider") { SemanticsActions.SetProgress in it.config }
+
     /**
      * The first node after the text [caption] in reading order (depth first, as the screen reader
      * walks it) that satisfies [wanted]. Positions would not do: a node scrolled out of view has
