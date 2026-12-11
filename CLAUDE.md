@@ -171,6 +171,21 @@ CONNECTIONS → EDITOR, KEYS, SERVER, PULSE, BACKUP, MAP, SETTINGS → WRITE_LOG
   Továbbá: `BackButton` (minden fejléc vissza-gombja), `PasswordField` (az egyetlen maszkolt mező),
   SQL-színezés: `ui/query/SqlSyntax.kt` → `rememberSqlHighlighting().annotate(sql)`.
 - Új szövegek: `res/values*/strings_design.xml` (angol + magyar).
+- **Material 3 Expressive** (material3 1.5.0, 2026-12): `MaterialExpressiveTheme` +
+  `MotionScheme.expressive()`, a színek/betűk/formák a sajátjaink. Expresszív formák: largeIncreased 20,
+  extraLargeIncreased 28, extraExtraLarge 32; a `small` teljes kör marad a chipek miatt, ezért a
+  nyomásra formát váltó gombok formáit kézzel adjuk meg. Közös darabok: `ui/components/Expressive.kt` —
+  `WaitIndicator`/`PageWaitIndicator` (LoadingIndicator; határozatlan várakozás), `ProgressStrip`
+  (hullámos lineáris; `progress` = határozott), `ToggleIconButton` (panel be/ki: kör → lekerekített
+  négyzet), `PrimaryExtendedFab` + `rememberFabExpanded` (Medium extended FAB, görgetéskor ikonná
+  csukódik; a listának 112 dp alsó helyet kell hagynia), `AppMenu`/`AppMenuItem` (DropdownMenuPopup +
+  csoport; `AppMenuGroup` a Paparazzinak), `barEnter()`/`barExit()` (oszlopon belül nyíló sávok a
+  motion scheme rugóival). `SegmentedChoice` (`Controls.kt`) = összekötött `ToggleButton`-csoport;
+  `SegmentedGroup` + `ListRow` = szegmentált lista (Beállítások). Futtatás: `SplitButtonLayout`
+  (a ritkább műveletek a nyíl-fél menüjében). Fejléc-alcím: a 1.5.0 `TopAppBar(subtitle = …)`
+  (a `ConnectionTitle` marad). Képernyők közti váltás: shared-axis csúsztatás a `NavHost`-on
+  (prediktív vissza; `enableOnBackInvokedCallback`). Ne használj közvetlenül `DropdownMenu`-t,
+  `CircularProgressIndicator`-t vagy `LinearProgressIndicator`-t. Képek: `ExpressiveShots`.
 - Ikon: `drawable/ic_launcher_{background,foreground,monochrome}.xml`, `ic_stat_pulse.xml`.
 - Helyi build: ebben a környezetben VAN Android SDK (`/opt/android-sdk`). A Maven Central 429-cel
   válaszol a Gradle-nek, ezért a `~/.gradle/init.d/mirror.gradle.kts` (csak helyi, nincs a repóban)
@@ -276,6 +291,12 @@ CONNECTIONS → EDITOR, KEYS, SERVER, PULSE, BACKUP, MAP, SETTINGS → WRITE_LOG
   magyar rész), CI a pathora mintájára: `android.yml` nightly + stabil kiadással; `appVersion = "0.2.0"`.
 
 - 2026-10-04: Licenc: Apache-2.0 a felhasználó nevével; `NOTICE`, `THIRD_PARTY_NOTICES.md`, README-jelvény.
+
+- 2026-12-11: Külső refaktor: Material 3 Expressive (material3 1.5.0) a saját arculattal — expresszív
+  téma és mozgás, LoadingIndicator/hullámos haladásjelző, összekötött gombcsoportok, osztott
+  futtatógomb, Medium FAB, szegmentált Beállítások, expresszív menük, fejléc-alcím, prediktív vissza.
+  Mellékesen javítva: a nyitott tranzakció sávjában a szöveg betűnként tördelt. Részletek: „Látványterv
+  a kódban”.
 
 ## Javasolt következő fejlesztések (2026-10-02)
 
