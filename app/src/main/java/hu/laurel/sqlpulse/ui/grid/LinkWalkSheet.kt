@@ -19,6 +19,7 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import hu.laurel.sqlpulse.R
@@ -28,6 +29,7 @@ import hu.laurel.sqlpulse.ui.theme.LocalSemanticColors
 import hu.laurel.sqlpulse.ui.theme.MonoStyles
 import hu.laurel.sqlpulse.ui.theme.Shapes
 import hu.laurel.sqlpulse.ui.theme.Spacing
+import hu.laurel.sqlpulse.ui.components.pluralQuantity
 
 /** What following a link from one cell would open, or null where nothing is on offer. */
 data class LinkOffer(val targetTable: String, val guessed: Boolean)
@@ -182,7 +184,7 @@ private fun ChildLinkRow(entry: LinkChildEntry) {
         }
         Column {
             Text(
-                text = entry.rows?.let { stringResource(R.string.link_child_rows, it) }
+                text = entry.rows?.let { pluralStringResource(R.plurals.link_child_rows, it.pluralQuantity(), it) }
                     ?: stringResource(R.string.link_child_rows_unknown),
                 style = MaterialTheme.typography.bodySmall,
             )

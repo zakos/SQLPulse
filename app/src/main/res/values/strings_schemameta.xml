@@ -11,5 +11,8 @@
     <string name="structure_check_not_enforced">not enforced</string>
     <string name="structure_partitions">Partitioning</string>
     <string name="structure_partition_count">partitions: %1$d</string>
-    <string name="structure_partition_total_rows">~%1$d rows in total</string>
+    <plurals name="structure_partition_total_rows">
+        <item quantity="one">~%1$d row in total</item>
+        <item quantity="other">~%1$d rows in total</item>
+    </plurals>
 </resources>

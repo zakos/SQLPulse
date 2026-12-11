@@ -4,7 +4,10 @@
     <string name="datacompare_stat_only_a">csak A-ban</string>
     <string name="datacompare_stat_only_b">csak B-ben</string>
     <string name="datacompare_stat_identical">azonos</string>
-    <string name="datacompare_rows">%1$d sor</string>
+    <plurals name="datacompare_rows">
+        <item quantity="one">%1$d sor</item>
+        <item quantity="other">%1$d sor</item>
+    </plurals>
     <string name="datacompare_identical">A két oldal megegyezik, már amennyire ez az összehasonlítás látja.</string>
     <string name="datacompare_partial">Az eredménynek csak egy részét hasonlítottuk össze: A-ban %1$d sor, B-ben %2$d sor van.</string>
     <string name="datacompare_query_differs">A két oldalon nem ugyanaz a lekérdezés futott, ezért az eltérés a lekérdezésből is jöhet, nem csak az adatból.</string>

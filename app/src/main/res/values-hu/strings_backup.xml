@@ -26,7 +26,10 @@
     <string name="backup_file_with_secrets">Jelszavakat és privát kulcsokat is tartalmaz</string>
     <string name="backup_file_without_secrets">Csak beállítások — jelszavak és privát kulcsok nélkül</string>
     <string name="backup_unlock">Feloldás és előnézet</string>
-    <string name="backup_ready">%1$d kapcsolat importálásra kész.</string>
+    <plurals name="backup_ready">
+        <item quantity="one">%1$d kapcsolat importálásra kész.</item>
+        <item quantity="other">%1$d kapcsolat importálásra kész.</item>
+    </plurals>
     <string name="backup_nothing_inside">Ez a mentés üres — nincs mit importálni.</string>
 
     <string name="backup_conflicts_title">Már létező nevek</string>
@@ -46,7 +49,10 @@
     <string name="backup_import_done">%1$d kapcsolat importálva (%2$d felülírva, %3$d kihagyva) és %4$d mentett lekérdezés.</string>
     <string name="backup_import_keys">%1$d SSH-kulcs importálva és újra lezárva ezen az eszközön.</string>
     <string name="backup_import_keys_absent">%1$d SSH-kulcs csak leírásként szerepelt: ez csak beállításokat tartalmazó mentés volt. Importáld őket újra kézzel.</string>
-    <string name="backup_import_missing_key">%1$d kapcsolat olyan SSH-kulcsra hivatkozik, amely ezen az eszközön nincs meg. Nyisd meg őket, és csatlakozás előtt rendelj hozzájuk kulcsot.</string>
+    <plurals name="backup_import_missing_key">
+        <item quantity="one">%1$d kapcsolat olyan SSH-kulcsra hivatkozik, amely ezen az eszközön nincs meg. Nyisd meg őket, és csatlakozás előtt rendelj hozzájuk kulcsot.</item>
+        <item quantity="other">%1$d kapcsolat olyan SSH-kulcsra hivatkozik, amely ezen az eszközön nincs meg. Nyisd meg őket, és csatlakozás előtt rendelj hozzájuk kulcsot.</item>
+    </plurals>
 
     <string name="backup_error_not_a_backup">Ez a fájl nem SQLPulse-mentés.</string>
     <string name="backup_error_future_version">Ezt a mentést a SQLPulse újabb változata írta (formátum: %1$d; ez a build %2$d verzióig olvas). Frissítsd az alkalmazást, és próbáld újra.</string>

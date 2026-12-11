@@ -3,9 +3,15 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="write_confirm_title">Run this write?</string>
     <string name="write_confirm_run">Run it</string>
-    <string name="write_confirm_rows">About %1$d rows would change.</string>
+    <plurals name="write_confirm_rows">
+        <item quantity="one">About %1$d row would change.</item>
+        <item quantity="other">About %1$d rows would change.</item>
+    </plurals>
     <string name="write_confirm_rows_unknown">How many rows this changes could not be worked out.</string>
-    <string name="write_confirm_over_limit">This is more than the %1$d rows allowed at once. Narrow the WHERE, or raise the limit in Settings.</string>
+    <plurals name="write_confirm_over_limit">
+        <item quantity="one">This is more than the %1$d row allowed at once. Narrow the WHERE, or raise the limit in Settings.</item>
+        <item quantity="other">This is more than the %1$d rows allowed at once. Narrow the WHERE, or raise the limit in Settings.</item>
+    </plurals>
     <string name="write_confirm_type_database">Type "%1$s" to confirm</string>
 
     <string name="settings_max_affected">Maximum rows changed at once</string>

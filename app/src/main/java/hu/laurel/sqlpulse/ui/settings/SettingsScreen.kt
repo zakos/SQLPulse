@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -191,7 +192,10 @@ fun SettingsScreenContent(
                 title = stringResource(R.string.settings_auto_lock),
                 subtitle = stringResource(R.string.settings_auto_lock_note),
                 divider = false,
-            ) { RowValue(stringResource(R.string.settings_minutes, settings.autoLockMinutes)) }
+            ) {
+                val minutes = settings.autoLockMinutes
+                RowValue(pluralStringResource(R.plurals.settings_minutes, minutes, minutes))
+            }
             RowSlider(
                 value = settings.autoLockMinutes.toFloat(),
                 onValueChange = { viewModel.setAutoLock(it.toInt()) },

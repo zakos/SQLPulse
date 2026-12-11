@@ -70,7 +70,10 @@
     <string name="error_auth_rejected">The SSH server refused the key. Check that this key\'s public half is in the authorized_keys file of the SSH user you are connecting as.</string>
     <string name="error_ssh_unreachable">The SSH host is not answering. Check the address and port, and whether you can reach that network right now.</string>
     <string name="error_passphrase">Wrong passphrase.</string>
-    <string name="error_passphrase_backoff">Too many attempts. Try again in %1$d seconds.</string>
+    <plurals name="error_passphrase_backoff">
+        <item quantity="one">Too many attempts. Try again in %1$d second.</item>
+        <item quantity="other">Too many attempts. Try again in %1$d seconds.</item>
+    </plurals>
     <string name="error_key_ppk">PuTTY .ppk keys are not supported. Convert it first: puttygen key.ppk -O private-openssh-new -o key</string>
     <string name="error_key_dsa">DSA keys are rejected — the algorithm is obsolete. Use Ed25519 or RSA of at least 2048 bits.</string>
     <string name="error_key_rsa_short">This RSA key is %1$d bits. At least 2048 bits are required.</string>
@@ -91,7 +94,10 @@
     <string name="schema_title">Schema</string>
     <string name="schema_search">Search tables</string>
     <string name="schema_view">view</string>
-    <string name="schema_rows_approx">~%1$d rows</string>
+    <plurals name="schema_rows_approx">
+        <item quantity="one">~%1$d row</item>
+        <item quantity="other">~%1$d rows</item>
+    </plurals>
     <string name="schema_no_tables_title">Nothing to show</string>
     <string name="schema_no_tables_body">No table in this database matches the filter.</string>
     <string name="schema_clear_filter">Clear filter</string>
@@ -112,13 +118,19 @@
 
     <!-- Result grid -->
     <string name="grid_limit_added">LIMIT 500 added automatically.</string>
-    <string name="grid_truncated">First %1$d rows shown.</string>
+    <plurals name="grid_truncated">
+        <item quantity="one">First %1$d row shown.</item>
+        <item quantity="other">First %1$d rows shown.</item>
+    </plurals>
 
     <!-- Query editor -->
     <string name="query_title">Query</string>
     <string name="query_run">Run</string>
     <string name="query_cancel">Cancel query</string>
-    <string name="query_row_limit">max %1$d rows</string>
+    <plurals name="query_row_limit">
+        <item quantity="one">max %1$d row</item>
+        <item quantity="other">max %1$d rows</item>
+    </plurals>
     <string name="query_panel_result">Result</string>
     <string name="query_panel_history">History</string>
     <string name="query_panel_favourites">Favourites</string>
@@ -136,7 +148,10 @@
 
     <!-- Grid, row editing, export, settings, lock -->
     <string name="grid_loading_more">Loading more…</string>
-    <string name="grid_loaded">%1$d rows loaded.</string>
+    <plurals name="grid_loaded">
+        <item quantity="one">%1$d row loaded.</item>
+        <item quantity="other">%1$d rows loaded.</item>
+    </plurals>
     <string name="grid_loaded_of">%1$d of %2$d rows loaded.</string>
     <string name="cell_copy">Copy</string>
     <string name="cell_edit">Edit</string>
@@ -156,7 +171,10 @@
     <string name="settings_default_limit">Default row limit</string>
     <string name="settings_auto_lock">Automatic lock</string>
     <string name="settings_auto_lock_note">On locking, the connection is closed and the loaded results are discarded.</string>
-    <string name="settings_minutes">%1$d minutes</string>
+    <plurals name="settings_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
     <string name="settings_theme">Theme</string>
     <string name="settings_theme_system">System</string>
     <string name="settings_theme_light">Light</string>
@@ -254,8 +272,14 @@
     <string name="query_run_selection">Run selection</string>
     <string name="query_run_current">Run this one</string>
     <string name="query_statement_failed">failed</string>
-    <string name="query_statement_rows">%1$d rows</string>
-    <string name="query_statement_changed">%1$d changed</string>
+    <plurals name="query_statement_rows">
+        <item quantity="one">%1$d row</item>
+        <item quantity="other">%1$d rows</item>
+    </plurals>
+    <plurals name="query_statement_changed">
+        <item quantity="one">%1$d changed</item>
+        <item quantity="other">%1$d changed</item>
+    </plurals>
 
     <!-- Tidying and searching the editor's text. -->
     <string name="query_format">Format</string>
@@ -299,7 +323,10 @@
     <!-- Importing a CSV file into a table (§1.2 of the research summary). -->
     <string name="import_csv">Import CSV</string>
     <string name="import_title">Import into %1$s</string>
-    <string name="import_malformed">%1$d lines had a different number of fields and are skipped.</string>
+    <plurals name="import_malformed">
+        <item quantity="one">%1$d line had a different number of fields and is skipped.</item>
+        <item quantity="other">%1$d lines had a different number of fields and are skipped.</item>
+    </plurals>
     <string name="import_no_columns">None of the file\'s columns match this table.</string>
 
     <string name="cell_true">Yes (1)</string>
@@ -374,7 +401,10 @@
     <string name="map_parents">Points at: %1$s</string>
     <string name="map_children">Pointed at by: %1$s</string>
     <string name="map_open_table">Open table</string>
-    <string name="map_no_foreign_keys">This database declares no foreign keys. The %1$d dashed links are read off the column names — likely, not certain.</string>
+    <plurals name="map_no_foreign_keys">
+        <item quantity="one">This database declares no foreign keys. The %1$d dashed link is read off the column names — likely, not certain.</item>
+        <item quantity="other">This database declares no foreign keys. The %1$d dashed links are read off the column names — likely, not certain.</item>
+    </plurals>
     <string name="map_some_guessed">%1$d links from foreign keys, %2$d dashed ones guessed from column names.</string>
     <string name="map_guessed_link">guessed from the column name</string>
     <string name="sql_error_authentication_unprotected">This server will not send the password over an unencrypted connection. Turn TLS on for this connection, or reach the server through the SSH tunnel.</string>

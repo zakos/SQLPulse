@@ -9,7 +9,10 @@
     <string name="snapshot_state">Snapshot: %1$s · %2$d rows</string>
 
     <string name="snapshot_notice_title">Snapshot</string>
-    <string name="snapshot_notice_taken">%1$d rows kept. Run the query again later and compare.</string>
+    <plurals name="snapshot_notice_taken">
+        <item quantity="one">%1$d row kept. Run the query again later and compare.</item>
+        <item quantity="other">%1$d rows kept. Run the query again later and compare.</item>
+    </plurals>
     <string name="snapshot_notice_trimmed">The result had %1$d rows; the first %2$d were kept, and the comparison will cover only those.</string>
     <string name="snapshot_notice_partial_source">The query itself stopped short of the whole answer, so the comparison covers only the rows that were loaded.</string>
     <string name="snapshot_notice_too_wide">%1$d columns is more than a snapshot can hold; the limit is %2$d. Select fewer columns and try again.</string>

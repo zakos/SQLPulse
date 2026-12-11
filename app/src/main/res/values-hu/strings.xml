@@ -63,7 +63,10 @@
     <string name="error_auth_rejected">Az SSH szerver elutasította a kulcsot. Ellenőrizd, hogy ennek a kulcsnak a publikus fele benne van-e annak az SSH felhasználónak az authorized_keys fájljában, amivel kapcsolódsz.</string>
     <string name="error_ssh_unreachable">Az SSH szerver nem válaszol. Ellenőrizd a címet és a portot, és azt, hogy elérsz-e most arra a hálózatra.</string>
     <string name="error_passphrase">Hibás passphrase.</string>
-    <string name="error_passphrase_backoff">Túl sok sikertelen kísérlet. Próbáld újra %1$d másodperc múlva.</string>
+    <plurals name="error_passphrase_backoff">
+        <item quantity="one">Túl sok sikertelen kísérlet. Próbáld újra %1$d másodperc múlva.</item>
+        <item quantity="other">Túl sok sikertelen kísérlet. Próbáld újra %1$d másodperc múlva.</item>
+    </plurals>
     <string name="error_key_ppk">A PuTTY .ppk kulcs nem támogatott. Előbb konvertáld: puttygen key.ppk -O private-openssh-new -o key</string>
     <string name="error_key_dsa">A DSA kulcsokat elutasítjuk, az algoritmus elavult. Használj Ed25519-et vagy legalább 2048 bites RSA-t.</string>
     <string name="error_key_rsa_short">Ez az RSA kulcs %1$d bites. Legalább 2048 bit kell.</string>
@@ -83,7 +86,10 @@
     <string name="schema_title">Séma</string>
     <string name="schema_search">Tábla keresése</string>
     <string name="schema_view">nézet</string>
-    <string name="schema_rows_approx">~%1$d sor</string>
+    <plurals name="schema_rows_approx">
+        <item quantity="one">~%1$d sor</item>
+        <item quantity="other">~%1$d sor</item>
+    </plurals>
     <string name="schema_no_tables_title">Nincs megjeleníthető tábla</string>
     <string name="schema_no_tables_body">Ebben az adatbázisban egy tábla sem felel meg a szűrőnek.</string>
     <string name="schema_clear_filter">Szűrő törlése</string>
@@ -104,13 +110,19 @@
 
     <!-- Eredményrács -->
     <string name="grid_limit_added">Automatikusan hozzáadott LIMIT 500.</string>
-    <string name="grid_truncated">Az első %1$d sor látszik.</string>
+    <plurals name="grid_truncated">
+        <item quantity="one">Az első %1$d sor látszik.</item>
+        <item quantity="other">Az első %1$d sor látszik.</item>
+    </plurals>
 
     <!-- Query editor -->
     <string name="query_title">Lekérdezés</string>
     <string name="query_run">Futtatás</string>
     <string name="query_cancel">Megszakítás</string>
-    <string name="query_row_limit">legfeljebb %1$d sor</string>
+    <plurals name="query_row_limit">
+        <item quantity="one">legfeljebb %1$d sor</item>
+        <item quantity="other">legfeljebb %1$d sor</item>
+    </plurals>
     <string name="query_panel_result">Eredmény</string>
     <string name="query_panel_history">Előzmények</string>
     <string name="query_panel_favourites">Kedvencek</string>
@@ -128,7 +140,10 @@
 
     <!-- Rács, sorszerkesztés, export, beállítások, zárolás -->
     <string name="grid_loading_more">További sorok betöltése…</string>
-    <string name="grid_loaded">%1$d sor betöltve.</string>
+    <plurals name="grid_loaded">
+        <item quantity="one">%1$d sor betöltve.</item>
+        <item quantity="other">%1$d sor betöltve.</item>
+    </plurals>
     <string name="grid_loaded_of">%1$d / %2$d sor betöltve.</string>
     <string name="cell_copy">Másolás</string>
     <string name="cell_edit">Szerkesztés</string>
@@ -148,7 +163,10 @@
     <string name="settings_default_limit">Alapértelmezett sorlimit</string>
     <string name="settings_auto_lock">Automatikus zárolás</string>
     <string name="settings_auto_lock_note">Zároláskor a kapcsolat bezárul, a betöltött eredmények törlődnek.</string>
-    <string name="settings_minutes">%1$d perc</string>
+    <plurals name="settings_minutes">
+        <item quantity="one">%1$d perc</item>
+        <item quantity="other">%1$d perc</item>
+    </plurals>
     <string name="settings_theme">Téma</string>
     <string name="settings_theme_system">Rendszer</string>
     <string name="settings_theme_light">Világos</string>
@@ -246,8 +264,14 @@
     <string name="query_run_selection">Kijelölt futtatása</string>
     <string name="query_run_current">Ezt futtasd</string>
     <string name="query_statement_failed">hiba</string>
-    <string name="query_statement_rows">%1$d sor</string>
-    <string name="query_statement_changed">%1$d módosult</string>
+    <plurals name="query_statement_rows">
+        <item quantity="one">%1$d sor</item>
+        <item quantity="other">%1$d sor</item>
+    </plurals>
+    <plurals name="query_statement_changed">
+        <item quantity="one">%1$d módosult</item>
+        <item quantity="other">%1$d módosult</item>
+    </plurals>
 
     <!-- A szerkesztő szövegének rendezése és keresés benne. -->
     <string name="query_format">Formázás</string>
@@ -291,7 +315,10 @@
     <!-- CSV fájl importálása táblába (a kutatási összefoglaló 1.2-es köre). -->
     <string name="import_csv">CSV import</string>
     <string name="import_title">Importálás ide: %1$s</string>
-    <string name="import_malformed">%1$d sorban más volt a mezők száma, ezek kimaradnak.</string>
+    <plurals name="import_malformed">
+        <item quantity="one">%1$d sorban más volt a mezők száma, ezek kimaradnak.</item>
+        <item quantity="other">%1$d sorban más volt a mezők száma, ezek kimaradnak.</item>
+    </plurals>
     <string name="import_no_columns">A fájl egyetlen oszlopa sem illik ehhez a táblához.</string>
 
     <string name="cell_true">Igen (1)</string>
@@ -366,7 +393,10 @@
     <string name="map_parents">Hivatkozik erre: %1$s</string>
     <string name="map_children">Erre hivatkozik: %1$s</string>
     <string name="map_open_table">Tábla megnyitása</string>
-    <string name="map_no_foreign_keys">Ebben az adatbázisban nincs idegen kulcs. A %1$d szaggatott kapcsolat az oszlopnevekből olvasható ki — valószínű, nem biztos.</string>
+    <plurals name="map_no_foreign_keys">
+        <item quantity="one">Ebben az adatbázisban nincs idegen kulcs. A %1$d szaggatott kapcsolat az oszlopnevekből olvasható ki — valószínű, nem biztos.</item>
+        <item quantity="other">Ebben az adatbázisban nincs idegen kulcs. A %1$d szaggatott kapcsolat az oszlopnevekből olvasható ki — valószínű, nem biztos.</item>
+    </plurals>
     <string name="map_some_guessed">%1$d kapcsolat idegen kulcsból, %2$d szaggatott az oszlopnevekből kitalálva.</string>
     <string name="map_guessed_link">oszlopnévből kitalálva</string>
     <string name="sql_error_authentication_unprotected">Ez a kiszolgáló nem küldi a jelszót titkosítatlan kapcsolaton. Kapcsold be a TLS-t ennél a kapcsolatnál, vagy érd el a kiszolgálót az SSH alagúton át.</string>

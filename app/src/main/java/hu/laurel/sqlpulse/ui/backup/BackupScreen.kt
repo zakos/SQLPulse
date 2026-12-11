@@ -32,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -282,7 +283,7 @@ private fun ImportSection(
             if (state.decisions.isEmpty()) {
                 Text(stringResource(R.string.backup_nothing_inside), color = semantic.textSecondary)
             } else {
-                Text(stringResource(R.string.backup_ready, state.importable))
+                Text(pluralStringResource(R.plurals.backup_ready, state.importable, state.importable))
             }
 
             if (state.conflicts.isNotEmpty()) {
@@ -353,8 +354,9 @@ private fun ImportSection(
             }
             if (outcome.connectionsMissingKey > 0) {
                 Text(
-                    text = stringResource(
-                        R.string.backup_import_missing_key,
+                    text = pluralStringResource(
+                        R.plurals.backup_import_missing_key,
+                        outcome.connectionsMissingKey,
                         outcome.connectionsMissingKey,
                     ),
                     style = MaterialTheme.typography.bodySmall,

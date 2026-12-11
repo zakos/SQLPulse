@@ -111,7 +111,7 @@ fun WriteRowPreviewTable(preview: WriteRowPreview, statementNumber: Int?, modifi
             preview.totalRows != null && preview.totalRows > shown ->
                 stringResource(R.string.dml_preview_first_of, shown, preview.totalRows)
 
-            preview.table.truncated -> stringResource(R.string.dml_preview_first, shown)
+            preview.table.truncated -> pluralStringResource(R.plurals.dml_preview_first, shown, shown)
             else -> pluralStringResource(R.plurals.dml_preview_all, shown, shown)
         }
         Text(

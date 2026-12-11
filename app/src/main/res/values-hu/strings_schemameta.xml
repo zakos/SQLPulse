@@ -6,5 +6,8 @@
     <string name="structure_check_not_enforced">nincs kikényszerítve</string>
     <string name="structure_partitions">Particionálás</string>
     <string name="structure_partition_count">partíciók száma: %1$d</string>
-    <string name="structure_partition_total_rows">összesen ~%1$d sor</string>
+    <plurals name="structure_partition_total_rows">
+        <item quantity="one">összesen ~%1$d sor</item>
+        <item quantity="other">összesen ~%1$d sor</item>
+    </plurals>
 </resources>

@@ -36,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -82,7 +83,7 @@ fun ImportPlanCard(
     DialogCard {
         DialogHeading(
             title = stringResource(R.string.import_title, table),
-            subtitle = stringResource(R.string.import_file_summary, fileColumns).uppercase(),
+            subtitle = pluralStringResource(R.plurals.import_file_summary, fileColumns, fileColumns).uppercase(),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
             ImportStat(LocaleFormat.integer(plan.rowCount.toLong(), appLocale()), stringResource(R.string.import_stat_rows), Modifier.weight(1f))
@@ -114,13 +115,15 @@ fun ImportPlanCard(
             ImportPreview(header = CsvMapping.previewHeader(plan), rows = preview)
         }
         if (plan.table.malformedRows > 0) {
-            DialogNote(stringResource(R.string.import_malformed, plan.table.malformedRows), Icons.Default.Warning, semantic.warning)
+            val malformed = plan.table.malformedRows
+            DialogNote(pluralStringResource(R.plurals.import_malformed, malformed, malformed), Icons.Default.Warning, semantic.warning)
         }
         // A handful is enough to act on; the rest shows as the first ones are fixed.
         issues.take(MAX_ISSUES).forEach { ImportIssueLine(it) }
         if (issues.size > MAX_ISSUES) {
+            val more = issues.size - MAX_ISSUES
             Text(
-                stringResource(R.string.import_issue_more, issues.size - MAX_ISSUES),
+                pluralStringResource(R.plurals.import_issue_more, more, more),
                 style = MaterialTheme.typography.bodySmall,
                 color = semantic.textSecondary,
             )

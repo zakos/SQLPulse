@@ -146,7 +146,7 @@ class KeyStoreViewModel @Inject constructor(
         for (remaining in PASSPHRASE_LOCK_SECONDS downTo 1) {
             _importState.value = _importState.value.copy(
                 lockedForSeconds = remaining,
-                error = context.getString(R.string.error_passphrase_backoff, remaining),
+                error = context.resources.getQuantityString(R.plurals.error_passphrase_backoff, remaining, remaining),
             )
             kotlinx.coroutines.delay(1_000)
         }

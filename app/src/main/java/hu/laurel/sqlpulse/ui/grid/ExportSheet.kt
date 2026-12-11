@@ -31,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -141,7 +142,7 @@ fun ExportSheetContent(
         if (fullAvailable) {
             Column(modifier = Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                 ScopeOption(
-                    label = stringResource(R.string.export_scope_screen, rowCount),
+                    label = pluralStringResource(R.plurals.export_scope_screen, rowCount, rowCount),
                     selected = !full,
                     onClick = { onFullChange(false) },
                 )
@@ -158,7 +159,7 @@ fun ExportSheetContent(
             }
         } else {
             Text(
-                stringResource(R.string.export_rows_on_screen, rowCount),
+                pluralStringResource(R.plurals.export_rows_on_screen, rowCount, rowCount),
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
             )
         }

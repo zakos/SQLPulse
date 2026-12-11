@@ -2,7 +2,10 @@
 <!-- The rows a write would change, shown in its confirmation before it runs. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="dml_preview_first_of">First %1$d of %2$d rows</string>
-    <string name="dml_preview_first">First %1$d rows</string>
+    <plurals name="dml_preview_first">
+        <item quantity="one">First %1$d row</item>
+        <item quantity="other">First %1$d rows</item>
+    </plurals>
     <string name="dml_preview_empty">No rows match right now, so nothing would change.</string>
     <string name="dml_preview_statement">Statement %1$d</string>
     <plurals name="dml_preview_all">

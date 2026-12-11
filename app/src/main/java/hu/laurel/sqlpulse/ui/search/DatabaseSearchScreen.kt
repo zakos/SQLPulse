@@ -32,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -195,7 +196,8 @@ fun DatabaseSearchScreenContent(
                         modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m),
                         verticalArrangement = Arrangement.spacedBy(Spacing.xs),
                     ) {
-                        SectionCaption(stringResource(R.string.dbsearch_skipped_title, state.skipped.size))
+                        val skippedCount = state.skipped.size
+                        SectionCaption(pluralStringResource(R.plurals.dbsearch_skipped_title, skippedCount, skippedCount))
                         state.skipped.forEach { skipped ->
                             Text(
                                 text = skipped.table + (skipped.reason?.let { " — " + it.lineSequence().first() } ?: ""),
@@ -263,7 +265,7 @@ private fun SearchControls(state: DatabaseSearchUiState, controller: DatabaseSea
                     label = {
                         Text(
                             if (limit == 0) stringResource(R.string.dbsearch_tables_all)
-                            else stringResource(R.string.dbsearch_tables_limit, limit),
+                            else pluralStringResource(R.plurals.dbsearch_tables_limit, limit, limit),
                         )
                     },
                 )
@@ -354,7 +356,7 @@ private fun Progress(state: DatabaseSearchUiState) {
         }
         if (state.notSearched > 0) {
             Text(
-                text = stringResource(R.string.dbsearch_not_searched, state.notSearched),
+                text = pluralStringResource(R.plurals.dbsearch_not_searched, state.notSearched, state.notSearched),
                 style = MaterialTheme.typography.bodySmall,
                 color = semantic.textSecondary,
             )
@@ -388,7 +390,7 @@ private fun TableGroup(
                 )
                 InfoBadge(
                     text = if (hits.capped) stringResource(R.string.dbsearch_capped, hits.rows.size)
-                    else stringResource(R.string.dbsearch_rows_in_table, hits.rows.size),
+                    else pluralStringResource(R.plurals.dbsearch_rows_in_table, hits.rows.size, hits.rows.size),
                     color = if (hits.capped) semantic.warning else MaterialTheme.colorScheme.primary,
                 )
             }

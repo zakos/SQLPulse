@@ -48,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextRange
@@ -261,7 +262,7 @@ private fun RunBar(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = stringResource(R.string.query_row_limit, state.rowLimit),
+                text = pluralStringResource(R.plurals.query_row_limit, state.rowLimit, state.rowLimit),
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                 color = semantic.textSecondary,
             )

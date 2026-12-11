@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import hu.laurel.sqlpulse.R
 import hu.laurel.sqlpulse.data.csv.ImportPlan
@@ -138,10 +139,9 @@ internal fun TableDetailOverlays(
             rows = walk.rows?.rows.orEmpty(),
             notice = when (walk.outcome) {
                 LookupOutcome.MISSING -> stringResource(R.string.link_missing)
-                LookupOutcome.SEVERAL -> stringResource(
-                    R.string.link_several,
-                    walk.rows?.rowCount ?: 0,
-                )
+                LookupOutcome.SEVERAL -> (walk.rows?.rowCount ?: 0).let { count ->
+                    pluralStringResource(R.plurals.link_several, count, count)
+                }
                 else -> null
             },
             selectedRow = walk.selectedRow,

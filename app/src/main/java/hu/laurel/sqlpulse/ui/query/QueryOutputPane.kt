@@ -46,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -515,10 +516,10 @@ private fun statementLabel(index: Int, run: StatementRun): String {
         run.error != null -> "$position · " + stringResource(R.string.query_statement_failed)
         run.switchedTo != null -> "$position · ${run.switchedTo}"
         run.updateCount != null ->
-            "$position · " + stringResource(R.string.query_statement_changed, run.updateCount)
+            "$position · " + pluralStringResource(R.plurals.query_statement_changed, run.updateCount, run.updateCount)
 
         run.table != null ->
-            "$position · " + stringResource(R.string.query_statement_rows, run.table.rowCount)
+            "$position · " + pluralStringResource(R.plurals.query_statement_rows, run.table.rowCount, run.table.rowCount)
         else -> position
     }
 }

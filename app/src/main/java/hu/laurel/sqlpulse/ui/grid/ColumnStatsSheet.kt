@@ -94,7 +94,7 @@ fun ColumnStatsSheetContent(
             style = MonoStyles.cell.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
         )
         Text(
-            stringResource(R.string.colstats_based_on, stats.rowCount),
+            pluralStringResource(R.plurals.colstats_based_on, stats.rowCount, stats.rowCount),
             style = MaterialTheme.typography.bodySmall,
             color = semantic.textSecondary,
         )
@@ -176,7 +176,7 @@ private fun DistributionSection(
         is OutlierOutcome.NotEnoughData -> Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
             SectionCaption(stringResource(R.string.outliers_title))
             Text(
-                stringResource(R.string.outliers_not_enough, outcome.count),
+                pluralStringResource(R.plurals.outliers_not_enough, outcome.count, outcome.count),
                 style = MaterialTheme.typography.bodySmall,
                 color = semantic.textSecondary,
             )
@@ -252,8 +252,9 @@ private fun DistributionSection(
                         }
                     }
                     if (count > OUTLIER_LIST_LIMIT) {
+                        val more = count - OUTLIER_LIST_LIMIT
                         Text(
-                            stringResource(R.string.outliers_more, count - OUTLIER_LIST_LIMIT),
+                            pluralStringResource(R.plurals.outliers_more, more, more),
                             style = MaterialTheme.typography.bodySmall,
                             color = semantic.textSecondary,
                             modifier = Modifier.padding(horizontal = Spacing.m),

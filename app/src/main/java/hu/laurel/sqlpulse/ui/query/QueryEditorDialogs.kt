@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -37,6 +38,7 @@ import hu.laurel.sqlpulse.ui.components.DialogCard
 import hu.laurel.sqlpulse.ui.components.DialogHeading
 import hu.laurel.sqlpulse.ui.components.LabeledField
 import hu.laurel.sqlpulse.ui.components.SqlBlock
+import hu.laurel.sqlpulse.ui.components.pluralQuantity
 import hu.laurel.sqlpulse.ui.connections.shortLabel
 import hu.laurel.sqlpulse.ui.copyToClipboard
 import hu.laurel.sqlpulse.ui.labelRes
@@ -178,7 +180,7 @@ internal fun QueryEditorDialogs(
 @Composable
 private fun snapshotNoticeText(notice: SnapshotNotice): String = when (notice) {
     is SnapshotNotice.Taken -> listOfNotNull(
-        stringResource(R.string.snapshot_notice_taken, notice.rows),
+        pluralStringResource(R.plurals.snapshot_notice_taken, notice.rows, notice.rows),
         notice.trimmedFrom?.let {
             stringResource(R.string.snapshot_notice_trimmed, it, notice.rows)
         },
@@ -331,7 +333,7 @@ fun WriteConfirmCard(
         SqlBlock(confirmation.sql)
         Text(
             text = confirmation.estimatedRows
-                ?.let { stringResource(R.string.write_confirm_rows, it) }
+                ?.let { pluralStringResource(R.plurals.write_confirm_rows, it.pluralQuantity(), it) }
                 ?: stringResource(R.string.write_confirm_rows_unknown),
             style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
             color = if (blocked) MaterialTheme.colorScheme.error else semantic.textSecondary,
@@ -343,8 +345,9 @@ fun WriteConfirmCard(
             )
         }
         if (blocked) {
+            val limit = confirmation.maxAffectedRows
             Text(
-                text = stringResource(R.string.write_confirm_over_limit, confirmation.maxAffectedRows),
+                text = pluralStringResource(R.plurals.write_confirm_over_limit, limit, limit),
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
                 color = MaterialTheme.colorScheme.error,
             )

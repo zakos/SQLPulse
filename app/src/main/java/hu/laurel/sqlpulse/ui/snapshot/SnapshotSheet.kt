@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -289,7 +290,7 @@ private fun SideCard(letter: String, origin: SnapshotOrigin, rows: Int, time: St
             Text(
                 text = listOfNotNull(
                     origin.database?.takeIf { it.isNotBlank() },
-                    stringResource(R.string.datacompare_rows, rows),
+                    pluralStringResource(R.plurals.datacompare_rows, rows, rows),
                     time,
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,

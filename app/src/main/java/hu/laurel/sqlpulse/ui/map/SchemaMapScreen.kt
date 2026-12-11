@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -264,7 +265,7 @@ private fun GuessBanner(
     ) {
         Text(
             text = if (declared == 0) {
-                stringResource(R.string.map_no_foreign_keys, guessed)
+                pluralStringResource(R.plurals.map_no_foreign_keys, guessed, guessed)
             } else {
                 stringResource(R.string.map_some_guessed, declared, guessed)
             },

@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontStyle
@@ -233,8 +234,8 @@ fun ResultGrid(
                     text = when {
                         loadingMore -> stringResource(R.string.grid_loading_more)
                         totalRows != null -> stringResource(R.string.grid_loaded_of, table.rowCount, totalRows)
-                        table.truncated -> stringResource(R.string.grid_truncated, table.rowCount)
-                        else -> stringResource(R.string.grid_loaded, table.rowCount)
+                        table.truncated -> pluralStringResource(R.plurals.grid_truncated, table.rowCount, table.rowCount)
+                        else -> pluralStringResource(R.plurals.grid_loaded, table.rowCount, table.rowCount)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = semantic.textSecondary,

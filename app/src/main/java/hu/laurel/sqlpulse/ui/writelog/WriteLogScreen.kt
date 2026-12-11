@@ -41,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
@@ -405,7 +406,7 @@ fun EntryRow(entry: WriteLogEntity, expanded: Boolean, onToggle: () -> Unit) {
 private fun rowsLabel(rows: Int?): String = when (rows) {
     null -> stringResource(R.string.writelog_rows_unknown)
     1 -> stringResource(R.string.writelog_rows_one)
-    else -> stringResource(R.string.writelog_rows, rows)
+    else -> pluralStringResource(R.plurals.writelog_rows, rows, rows)
 }
 
 private fun WriteSource.label(): Int = when (this) {
@@ -430,7 +431,7 @@ private fun Retention(days: Int, onSelect: (Int) -> Unit) {
         SegmentedChoice(
             options = WriteLogRetention.DAY_CHOICES,
             selected = days,
-            label = { stringResource(R.string.writelog_keep_days, it) },
+            label = { pluralStringResource(R.plurals.writelog_keep_days, it, it) },
             onSelect = onSelect,
         )
         Text(
@@ -452,7 +453,7 @@ fun ClearLogCard(count: Int, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     DialogCard(danger = true) {
         DialogHeading(
             title = stringResource(R.string.writelog_clear_title),
-            subtitle = stringResource(R.string.writelog_clear_subtitle, count).uppercase(),
+            subtitle = pluralStringResource(R.plurals.writelog_clear_subtitle, count, count).uppercase(),
             danger = true,
         )
         Text(

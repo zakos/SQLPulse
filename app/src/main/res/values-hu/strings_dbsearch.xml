@@ -7,7 +7,10 @@
     <string name="dbsearch_mode_contains">Tartalmazza</string>
     <string name="dbsearch_mode_exact">Pontos egyezés</string>
     <string name="dbsearch_tables_all">Minden tábla</string>
-    <string name="dbsearch_tables_limit">%1$d tábla</string>
+    <plurals name="dbsearch_tables_limit">
+        <item quantity="one">%1$d tábla</item>
+        <item quantity="other">%1$d tábla</item>
+    </plurals>
     <string name="dbsearch_skip_large">Nagy táblák kihagyása</string>
     <string name="dbsearch_start">Keresés</string>
     <string name="dbsearch_stop">Leállítás</string>
@@ -19,10 +22,19 @@
     <string name="dbsearch_summary">%1$d sor %2$d táblában</string>
     <string name="dbsearch_summary_none">Nincs találat</string>
     <string name="dbsearch_none_body">Egyik tábla egyik átvizsgált oszlopa sem tartalmazza ezt az értéket. Próbáld a „Tartalmazza” módot, vagy az érték rövidebb részletét.</string>
-    <string name="dbsearch_not_searched">%1$d táblát kihagyott a tábla-korlát vagy a méretük miatt.</string>
-    <string name="dbsearch_skipped_title">%1$d táblát nem sikerült olvasni</string>
+    <plurals name="dbsearch_not_searched">
+        <item quantity="one">%1$d táblát kihagyott a tábla-korlát vagy a méretük miatt.</item>
+        <item quantity="other">%1$d táblát kihagyott a tábla-korlát vagy a méretük miatt.</item>
+    </plurals>
+    <plurals name="dbsearch_skipped_title">
+        <item quantity="one">%1$d táblát nem sikerült olvasni</item>
+        <item quantity="other">%1$d táblát nem sikerült olvasni</item>
+    </plurals>
     <string name="dbsearch_capped">az első %1$d</string>
-    <string name="dbsearch_rows_in_table">%1$d sor</string>
+    <plurals name="dbsearch_rows_in_table">
+        <item quantity="one">%1$d sor</item>
+        <item quantity="other">%1$d sor</item>
+    </plurals>
     <string name="dbsearch_no_session_title">Nincs élő kapcsolat</string>
     <string name="dbsearch_no_session">A kapcsolat megszakadt a keresés közben.</string>
     <string name="dbsearch_idle_title">Hol van egy érték?</string>

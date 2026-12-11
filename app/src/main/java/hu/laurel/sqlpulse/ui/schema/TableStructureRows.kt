@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -36,6 +37,7 @@ import hu.laurel.sqlpulse.data.schema.TablePartition
 import hu.laurel.sqlpulse.ui.theme.LocalSemanticColors
 import hu.laurel.sqlpulse.ui.theme.MonoStyles
 import hu.laurel.sqlpulse.ui.theme.Spacing
+import hu.laurel.sqlpulse.ui.components.pluralQuantity
 
 /**
  * One column, and everything about it that fits on two lines.
@@ -196,7 +198,7 @@ internal fun PartitionSummaryRow(partitions: List<TablePartition>) {
         Text(
             text = buildList {
                 add(stringResource(R.string.structure_partition_count, partitions.size))
-                total?.let { add(stringResource(R.string.structure_partition_total_rows, it)) }
+                total?.let { add(pluralStringResource(R.plurals.structure_partition_total_rows, it.pluralQuantity(), it)) }
             }.joinToString(" · "),
             style = MaterialTheme.typography.bodySmall,
             color = semantic.textSecondary,
@@ -220,7 +222,7 @@ internal fun PartitionRow(partition: TablePartition) {
         )
         partition.approximateRows?.let {
             Text(
-                text = stringResource(R.string.schema_rows_approx, it),
+                text = pluralStringResource(R.plurals.schema_rows_approx, it.pluralQuantity(), it),
                 style = MaterialTheme.typography.bodySmall,
                 color = semantic.textSecondary,
             )
