@@ -24,7 +24,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
@@ -62,6 +61,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.laurel.sqlpulse.R
+import hu.laurel.sqlpulse.ui.components.BackButton
 import hu.laurel.sqlpulse.data.schema.FactKind
 import hu.laurel.sqlpulse.data.schema.PresentedFact
 import hu.laurel.sqlpulse.data.schema.ServerFactView
@@ -78,7 +78,8 @@ import hu.laurel.sqlpulse.ui.diagnostics.DiagnosticsDialog
 import hu.laurel.sqlpulse.ui.grid.CellSelection
 import hu.laurel.sqlpulse.ui.grid.ResultGrid
 import hu.laurel.sqlpulse.ui.grid.asText
-import hu.laurel.sqlpulse.ui.query.SqlVisualTransformation
+import hu.laurel.sqlpulse.ui.query.SqlHighlighting
+import hu.laurel.sqlpulse.ui.query.rememberSqlHighlighting
 import hu.laurel.sqlpulse.ui.theme.LocalSemanticColors
 import hu.laurel.sqlpulse.ui.theme.MonoStyles
 import hu.laurel.sqlpulse.data.sql.dialect.DatabaseEngine
@@ -142,9 +143,7 @@ fun ServerScreenContent(
                 colors = sqlPulseTopBarColors(),
                 title = { Text(stringResource(R.string.server_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.cancel))
-                    }
+                    BackButton(onClick = onBack)
                 },
                 actions = {
                     // Not tied to a live session: a report about a connection that will not open
@@ -472,15 +471,7 @@ private fun ProcessCards(
     val timeColumn = column("Time")
     val stateColumn = column("State")
     val infoColumn = column("Info")
-    val highlight = SqlVisualTransformation(
-        plain = MaterialTheme.colorScheme.onSurface,
-        keyword = MaterialTheme.colorScheme.primary,
-        string = semantic.success,
-        number = semantic.cellNumber,
-        comment = semantic.cellNull,
-        identifier = semantic.cellDate,
-        parameter = semantic.warning,
-    )
+    val highlight = rememberSqlHighlighting()
 
     LazyColumn(
         contentPadding = PaddingValues(start = Spacing.l, end = Spacing.l, top = Spacing.m, bottom = Spacing.xl),
@@ -523,7 +514,7 @@ private fun ProcessCards(
                 }
                 if (info != null) {
                     Text(
-                        highlight.filter(AnnotatedString(info)).text,
+                        highlight.annotate(info),
                         style = MonoStyles.cell.copy(fontSize = 12.sp),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,

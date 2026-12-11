@@ -22,7 +22,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronRight
@@ -51,7 +50,8 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
+import androidx.compose.material3.SecondaryTabRow
+import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -75,6 +75,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.laurel.sqlpulse.R
+import hu.laurel.sqlpulse.ui.components.BackButton
 import hu.laurel.sqlpulse.data.csv.ImportPlan
 import hu.laurel.sqlpulse.data.export.ExportFormat
 import hu.laurel.sqlpulse.data.schema.CheckConstraint
@@ -185,9 +186,7 @@ fun TableDetailScreenContent(
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = { leave() }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.cancel))
-                    }
+                    BackButton(onClick = { leave() })
                 },
                 actions = {
                     // Importing is a write, so it follows the same rule as editing a row.
@@ -219,10 +218,13 @@ fun TableDetailScreenContent(
         },
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            TabRow(
+            // The secondary row draws the full-width underline the plain TabRow drew; its content
+            // colour is set to the primary one that TabRow used, so the tabs look as they did.
+            SecondaryTabRow(
                 selectedTabIndex = state.tab.ordinal,
                 // On the screen's own ground, like the top bar above it; the indicator carries the choice.
                 containerColor = MaterialTheme.colorScheme.background,
+                contentColor = TabRowDefaults.primaryContentColor,
                 divider = { HorizontalDivider(color = semantic.hairline) },
             ) {
                 TableTab.entries.forEach { tab ->

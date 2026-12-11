@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
@@ -39,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.laurel.sqlpulse.R
+import hu.laurel.sqlpulse.ui.components.BackButton
 import hu.laurel.sqlpulse.ui.components.DialogButtons
 import hu.laurel.sqlpulse.ui.components.DialogCard
 import hu.laurel.sqlpulse.ui.components.DialogHeading
@@ -139,12 +139,7 @@ fun DiagnosticsScreenContent(
                 colors = sqlPulseTopBarColors(),
                 title = { Text(stringResource(R.string.diag_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.Default.ArrowBack,
-                            contentDescription = stringResource(R.string.diag_close),
-                        )
-                    }
+                    BackButton(onClick = onBack, contentDescription = stringResource(R.string.diag_close))
                 },
             )
         },

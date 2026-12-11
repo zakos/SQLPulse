@@ -18,7 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -40,12 +39,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.laurel.sqlpulse.R
+import hu.laurel.sqlpulse.ui.components.PasswordField
+import hu.laurel.sqlpulse.ui.components.BackButton
 import hu.laurel.sqlpulse.data.backup.BackupFile
 import hu.laurel.sqlpulse.data.backup.MergeDecision
 import hu.laurel.sqlpulse.data.backup.MergeResolution
@@ -98,12 +98,7 @@ fun BackupScreenContent(
                 colors = sqlPulseTopBarColors(),
                 title = { Text(stringResource(R.string.backup_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.Default.ArrowBack,
-                            contentDescription = stringResource(R.string.cancel),
-                        )
-                    }
+                    BackButton(onClick = onBack)
                 },
             )
         },
@@ -181,20 +176,16 @@ private fun ExportSection(
             onClick = { viewModel.setIncludeSecrets(true) },
         )
 
-        OutlinedTextField(
+        PasswordField(
             value = state.exportPassphrase,
             onValueChange = viewModel::setExportPassphrase,
             label = { Text(stringResource(R.string.backup_passphrase)) },
-            visualTransformation = PasswordVisualTransformation(),
-            singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
-        OutlinedTextField(
+        PasswordField(
             value = state.exportConfirmation,
             onValueChange = viewModel::setExportConfirmation,
             label = { Text(stringResource(R.string.backup_passphrase_confirm)) },
-            visualTransformation = PasswordVisualTransformation(),
-            singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
         state.exportProblem?.let { problem ->
@@ -278,12 +269,10 @@ private fun ImportSection(
         }
 
         if (state.stage == ImportStage.FILE_CHOSEN) {
-            OutlinedTextField(
+            PasswordField(
                 value = state.importPassphrase,
                 onValueChange = viewModel::setImportPassphrase,
                 label = { Text(stringResource(R.string.backup_passphrase)) },
-                visualTransformation = PasswordVisualTransformation(),
-                singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             Button(

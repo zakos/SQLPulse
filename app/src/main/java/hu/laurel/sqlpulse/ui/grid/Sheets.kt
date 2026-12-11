@@ -21,7 +21,8 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -73,7 +74,7 @@ fun CellSheet(
     val semantic = LocalSemanticColors.current
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(),
+        sheetState = rememberBottomSheetState(SheetValue.Hidden),
         shape = Shapes.sheet,
     ) {
         Column(
@@ -210,7 +211,7 @@ fun RowDetailSheet(
     val semantic = LocalSemanticColors.current
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(),
+        sheetState = rememberBottomSheetState(SheetValue.Hidden),
         shape = Shapes.sheet,
     ) {
         Column(
@@ -306,7 +307,7 @@ fun LinkWalkSheet(
     val semantic = LocalSemanticColors.current
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(),
+        sheetState = rememberBottomSheetState(SheetValue.Hidden),
         shape = Shapes.sheet,
     ) {
         Column(
@@ -420,7 +421,7 @@ fun ColumnStatsSheet(
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(),
+        sheetState = rememberBottomSheetState(SheetValue.Hidden),
         shape = Shapes.sheet,
     ) {
         ColumnStatsSheetContent(columnLabel, stats, onCopy, highlightOutliers, onHighlightOutliersChange)

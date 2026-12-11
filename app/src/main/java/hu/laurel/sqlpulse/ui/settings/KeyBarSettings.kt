@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Code
@@ -45,6 +44,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import hu.laurel.sqlpulse.R
+import hu.laurel.sqlpulse.ui.components.BackButton
 import hu.laurel.sqlpulse.data.query.EditorPrefsRepository
 import hu.laurel.sqlpulse.data.query.KeyAction
 import hu.laurel.sqlpulse.data.query.KeyBar
@@ -108,9 +108,7 @@ fun KeyBarSettingsContent(onBack: () -> Unit, viewModel: KeyBarController) {
                 colors = sqlPulseTopBarColors(),
                 title = { Text(stringResource(R.string.keybar_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cancel))
-                    }
+                    BackButton(onClick = onBack)
                 },
             )
         },

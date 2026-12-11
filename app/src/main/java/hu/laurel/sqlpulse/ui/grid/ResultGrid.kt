@@ -48,11 +48,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -69,6 +68,7 @@ import hu.laurel.sqlpulse.data.sql.CellValue
 import hu.laurel.sqlpulse.data.sql.ColumnMeta
 import hu.laurel.sqlpulse.data.sql.ColumnSort
 import hu.laurel.sqlpulse.data.sql.ResultTable
+import hu.laurel.sqlpulse.ui.copyToClipboard
 import hu.laurel.sqlpulse.ui.theme.LocalGridFontScale
 import hu.laurel.sqlpulse.ui.theme.LocalSemanticColors
 import hu.laurel.sqlpulse.ui.theme.MonoStyles
@@ -139,7 +139,7 @@ fun ResultGrid(
             (Outliers.analyzeColumn(table, column) as? OutlierOutcome.Report)?.outlierRows.orEmpty()
         }
     }
-    val clipboard = LocalClipboardManager.current
+    val context = LocalContext.current
     statsColumn?.let { index ->
         val stats = remember(table, index) { ColumnStatsComputer.compute(table, index) }
         if (stats == null) {
@@ -148,7 +148,7 @@ fun ResultGrid(
             ColumnStatsSheet(
                 columnLabel = table.columns[index].label,
                 stats = stats,
-                onCopy = { clipboard.setText(AnnotatedString(it)) },
+                onCopy = { context.copyToClipboard(it) },
                 onDismiss = { statsColumn = null },
                 highlightOutliers = index in highlighted,
                 onHighlightOutliersChange = { on -> highlighted = if (on) highlighted + index else highlighted - index },

@@ -1084,7 +1084,7 @@ class QueryEditorViewModel @Inject constructor(
                 parameters = tab.parameters,
                 rowLimit = _uiState.value.rowLimit,
                 readOnly = _uiState.value.readOnly,
-            ).table ?: return
+            ).table
             updateTab(tabId) { current ->
                 val sort = current.resultSort
                 current.copy(

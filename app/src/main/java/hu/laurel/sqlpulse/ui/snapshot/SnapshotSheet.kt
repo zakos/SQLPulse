@@ -28,7 +28,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -91,7 +92,7 @@ fun SnapshotSheet(
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(),
+        sheetState = rememberBottomSheetState(SheetValue.Hidden),
         shape = Shapes.sheet,
     ) {
         Column(
@@ -146,7 +147,7 @@ internal fun DiffBody(diff: ResultDiff, onPickKey: ((List<String>) -> Unit)? = n
     val after = diff.afterOrigin
     val cross = diff.crossConnection && before != null && after != null
 
-    if (cross && before != null && after != null) {
+    if (cross) {
         // Two sides, each with its own connection colour: which database a row came from is the
         // one thing that must never be a guess when one of them is production.
         SideCard("A", before, diff.beforeRowCount, time(diff.takenAt))

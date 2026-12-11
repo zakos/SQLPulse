@@ -22,7 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.CompareArrows
+import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Lan
@@ -195,7 +195,7 @@ fun ConnectionListContent(
                     if (state.connections.isNotEmpty()) {
                         IconButton(onClick = actions.onOpenSchemaDiff) {
                             Icon(
-                                Icons.Default.CompareArrows,
+                                Icons.AutoMirrored.Filled.CompareArrows,
                                 contentDescription = stringResource(R.string.schemadiff_title),
                             )
                         }

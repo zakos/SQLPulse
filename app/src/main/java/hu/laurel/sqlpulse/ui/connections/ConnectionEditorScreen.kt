@@ -26,7 +26,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.BasicAlertDialog
@@ -58,13 +57,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.laurel.sqlpulse.R
+import hu.laurel.sqlpulse.ui.components.BackButton
 import hu.laurel.sqlpulse.data.connection.ConnectionEnvironment
 import hu.laurel.sqlpulse.data.connection.ConnectionTimeouts
 import hu.laurel.sqlpulse.data.connection.SaveRefusal
@@ -131,9 +130,7 @@ fun ConnectionEditorScreenContent(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.cancel))
-                    }
+                    BackButton(onClick = onBack)
                 },
             )
         },
@@ -414,7 +411,7 @@ fun ConnectionEditorScreenContent(
                                 },
                                 label = { Text(stringResource(R.string.ssh_jump_password)) },
                                 singleLine = true,
-                                visualTransformation = PasswordVisualTransformation(),
+                                password = true,
                                 modifier = Modifier.fillMaxWidth(),
                             )
                         }
@@ -462,7 +459,7 @@ fun ConnectionEditorScreenContent(
                             },
                             label = { Text(stringResource(R.string.ssh_password)) },
                             singleLine = true,
-                            visualTransformation = PasswordVisualTransformation(),
+                            password = true,
                             modifier = Modifier.fillMaxWidth(),
                         )
                         Text(
@@ -559,7 +556,7 @@ fun ConnectionEditorScreenContent(
                             ),
                         )
                     },
-                    visualTransformation = PasswordVisualTransformation(),
+                    password = true,
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -695,9 +692,7 @@ private fun EngineSection(engine: DatabaseEngine, onSelect: (DatabaseEngine) -> 
             DatabaseEngine.SQLITE -> R.string.engine_sqlite_note
             DatabaseEngine.POSTGRESQL -> R.string.engine_postgresql_note
         }
-        note?.let {
-            Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = semantic.textSecondary)
-        }
+        Text(stringResource(note), style = MaterialTheme.typography.bodySmall, color = semantic.textSecondary)
         if (engine == DatabaseEngine.SQLSERVER) {
             // What is different about SQL Server, said once where the engine is chosen.
             for (line in listOf(R.string.sqlserver_auth_note, R.string.sqlserver_database_note, R.string.sqlserver_script_note)) {

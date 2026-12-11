@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
@@ -50,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.laurel.sqlpulse.R
+import hu.laurel.sqlpulse.ui.components.BackButton
 import hu.laurel.sqlpulse.data.connection.ConnectionEnvironment
 import hu.laurel.sqlpulse.data.db.WriteLogEntity
 import hu.laurel.sqlpulse.data.export.ExportFormat
@@ -65,7 +65,8 @@ import hu.laurel.sqlpulse.ui.components.InfoBadge
 import hu.laurel.sqlpulse.ui.components.SectionCaption
 import hu.laurel.sqlpulse.ui.components.SegmentedChoice
 import hu.laurel.sqlpulse.ui.connections.shortLabel
-import hu.laurel.sqlpulse.ui.query.SqlVisualTransformation
+import hu.laurel.sqlpulse.ui.query.SqlHighlighting
+import hu.laurel.sqlpulse.ui.query.rememberSqlHighlighting
 import hu.laurel.sqlpulse.ui.theme.ConnectionColor
 import hu.laurel.sqlpulse.ui.theme.LocalSemanticColors
 import hu.laurel.sqlpulse.ui.theme.MonoStyles
@@ -111,9 +112,7 @@ fun WriteLogScreenContent(
                 colors = sqlPulseTopBarColors(),
                 title = { Text(stringResource(R.string.writelog_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.cancel))
-                    }
+                    BackButton(onClick = onBack)
                 },
                 actions = {
                     IconButton(onClick = { menuOpen = true }) {
@@ -312,15 +311,7 @@ fun EntryRow(entry: WriteLogEntity, expanded: Boolean, onToggle: () -> Unit) {
     val environment = ConnectionEnvironment.fromName(entry.environment)
     val failed = entry.outcome == WriteOutcome.FAILED.name
     val source = WriteSource.entries.firstOrNull { it.name == entry.source }
-    val highlight = SqlVisualTransformation(
-        plain = MaterialTheme.colorScheme.onSurface,
-        keyword = MaterialTheme.colorScheme.primary,
-        string = semantic.success,
-        number = semantic.cellNumber,
-        comment = semantic.cellNull,
-        identifier = semantic.cellDate,
-        parameter = semantic.warning,
-    )
+    val highlight = rememberSqlHighlighting()
     Column {
         Row(
             modifier = Modifier
@@ -388,7 +379,7 @@ fun EntryRow(entry: WriteLogEntity, expanded: Boolean, onToggle: () -> Unit) {
                     }
                 }
                 Text(
-                    text = highlight.filter(AnnotatedString(entry.statement)).text,
+                    text = highlight.annotate(entry.statement),
                     style = MonoStyles.cell.copy(fontSize = 12.sp, lineHeight = 18.sp),
                     maxLines = if (expanded) Int.MAX_VALUE else 3,
                     overflow = TextOverflow.Ellipsis,

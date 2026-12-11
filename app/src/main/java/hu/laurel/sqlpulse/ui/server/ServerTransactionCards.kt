@@ -39,7 +39,8 @@ import hu.laurel.sqlpulse.data.sql.CellValue
 import hu.laurel.sqlpulse.data.sql.ResultTable
 import hu.laurel.sqlpulse.ui.components.InfoBadge
 import hu.laurel.sqlpulse.ui.grid.asText
-import hu.laurel.sqlpulse.ui.query.SqlVisualTransformation
+import hu.laurel.sqlpulse.ui.query.SqlHighlighting
+import hu.laurel.sqlpulse.ui.query.rememberSqlHighlighting
 import hu.laurel.sqlpulse.ui.theme.LocalSemanticColors
 import hu.laurel.sqlpulse.ui.theme.MonoStyles
 import hu.laurel.sqlpulse.ui.theme.Shapes
@@ -75,15 +76,7 @@ internal fun TransactionCards(
     val secondsColumn = column("Seconds")
     val dbColumn = column("db")
     val queryColumn = column("Query")
-    val highlight = SqlVisualTransformation(
-        plain = MaterialTheme.colorScheme.onSurface,
-        keyword = MaterialTheme.colorScheme.primary,
-        string = semantic.success,
-        number = semantic.cellNumber,
-        comment = semantic.cellNull,
-        identifier = semantic.cellDate,
-        parameter = semantic.warning,
-    )
+    val highlight = rememberSqlHighlighting()
 
     LazyColumn(
         contentPadding = PaddingValues(start = Spacing.l, end = Spacing.l, top = Spacing.m, bottom = Spacing.xl),
@@ -135,7 +128,7 @@ internal fun TransactionCards(
                 }
                 if (query != null) {
                     Text(
-                        highlight.filter(AnnotatedString(query)).text,
+                        highlight.annotate(query),
                         style = MonoStyles.cell.copy(fontSize = 12.sp),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
