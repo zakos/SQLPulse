@@ -1,10 +1,16 @@
 package hu.laurel.sqlpulse.ui
 
 import android.net.Uri
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.unit.IntOffset
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.laurel.sqlpulse.data.sql.dialect.EngineFeature
@@ -38,6 +44,12 @@ import hu.laurel.sqlpulse.ui.settings.KeyBarSettingsScreen
 import hu.laurel.sqlpulse.ui.storage.StorageScreen
 import hu.laurel.sqlpulse.ui.writelog.WriteLogScreen
 import hu.laurel.sqlpulse.ui.schema.TableDetailScreen
+
+/**
+ * How far a screen travels when it comes or goes, as a divisor of the width: a tenth, enough to say
+ * which way the user went without sweeping the whole data grid across the screen.
+ */
+private const val NAV_SLIDE_FRACTION = 10
 
 object Routes {
     const val CONNECTIONS = "connections"
@@ -85,8 +97,22 @@ fun SqlPulseApp(connectRequests: Flow<ShortcutRequest?> = emptyFlow(), alertRequ
     // (MySQL, and no connection at all, mean everything).
     val engineFeatures by hiltViewModel<EngineFeaturesViewModel>().features.collectAsStateWithLifecycle()
 
+    // A short shared-axis step between screens on the expressive motion scheme's springs: forward
+    // slides in from the end, back returns from the start. The pop pair is what the predictive
+    // back gesture scrubs through, so the screen underneath is already in place as the thumb moves.
+    val motion = MaterialTheme.motionScheme
+    val slide = motion.defaultSpatialSpec<IntOffset>()
+    val fade = motion.defaultEffectsSpec<Float>()
+
     CompositionLocalProvider(LocalEngineFeatures provides engineFeatures) {
-    NavHost(navController = navController, startDestination = Routes.CONNECTIONS) {
+    NavHost(
+        navController = navController,
+        startDestination = Routes.CONNECTIONS,
+        enterTransition = { slideInHorizontally(slide) { it / NAV_SLIDE_FRACTION } + fadeIn(fade) },
+        exitTransition = { slideOutHorizontally(slide) { -it / NAV_SLIDE_FRACTION } + fadeOut(fade) },
+        popEnterTransition = { slideInHorizontally(slide) { -it / NAV_SLIDE_FRACTION } + fadeIn(fade) },
+        popExitTransition = { slideOutHorizontally(slide) { it / NAV_SLIDE_FRACTION } + fadeOut(fade) },
+    ) {
         composable(Routes.CONNECTIONS) {
             ConnectionListScreen(
                 onCreate = { navController.navigate(Routes.editor(0)) },

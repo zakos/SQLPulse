@@ -23,8 +23,3 @@ object Shapes {
     val chip = RoundedCornerShape(percent = 50)
 }
 
-object Motion {
-    /** Short, functional animations (§8). */
-    const val DURATION_SHORT_MS = 150
-    const val DURATION_MEDIUM_MS = 200
-}
