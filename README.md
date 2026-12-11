@@ -141,7 +141,7 @@ read-only rests on the app's own guards and on the login's permissions; the edit
 
 ## Building from source
 
-Requirements: JDK 17 and an Android SDK with platform 35.
+Requirements: JDK 17 or newer and an Android SDK with platform 37.1 (`platforms;android-37.1`) and build-tools 37.
 
 ```sh
 ./gradlew testDebugUnitTest      # unit tests
