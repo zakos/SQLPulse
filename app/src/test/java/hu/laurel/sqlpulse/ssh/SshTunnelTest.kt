@@ -7,6 +7,7 @@ import hu.laurel.sqlpulse.testing.EmbeddedSshServer
 import hu.laurel.sqlpulse.testing.LocalServer
 import hu.laurel.sqlpulse.testing.TestDatabase
 import hu.laurel.sqlpulse.testing.TestKeys
+import hu.laurel.sqlpulse.testing.assertNothingListensOn
 import hu.laurel.sqlpulse.testing.roundTrip
 import java.net.ConnectException
 import java.net.Socket
@@ -128,7 +129,7 @@ class SshTunnelTest {
         tunnel.close()
         assertFalse(tunnel.isAlive)
         assertEquals(0, tunnel.localPort)
-        assertThrows<ConnectException> { Socket("127.0.0.1", port).close() }
+        assertNothingListensOn(port)
     }
 
     @Test(expected = IllegalStateException::class)

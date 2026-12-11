@@ -19,12 +19,11 @@ import hu.laurel.sqlpulse.testing.EmbeddedSshServer
 import hu.laurel.sqlpulse.testing.FakeKeystore
 import hu.laurel.sqlpulse.testing.LocalServer
 import hu.laurel.sqlpulse.testing.TestDatabase
+import hu.laurel.sqlpulse.testing.assertNothingListensOn
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
-import java.net.ConnectException
 import java.net.ServerSocket
-import java.net.Socket
 import java.util.Collections
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -343,7 +342,7 @@ class TunnelManagerTest {
         val failure = awaitFailed(fromActive = true).failure
         assertEquals(FailureLayer.SSH_NETWORK, failure.layer)
         assertEquals(context.getString(R.string.network_changed), failure.message)
-        assertForwardGone(active.port)
+        assertNothingListensOn(active.port)
     }
 
     @Test
@@ -408,7 +407,7 @@ class TunnelManagerTest {
         manager.disconnect()
         assertEquals(TunnelState.Disconnected, manager.state.value)
         assertNull(manager.serverVersion.value)
-        assertForwardGone(active.port)
+        assertNothingListensOn(active.port)
         val stopped = shadowOf(context as Application).nextStoppedService
         assertEquals(TunnelService::class.java.name, stopped.component!!.className)
     }
@@ -540,13 +539,6 @@ class TunnelManagerTest {
         return (field.get(manager) as? SshTunnel)?.isAlive == true
     }
 
-    private fun assertForwardGone(port: Int) {
-        try {
-            Socket("127.0.0.1", port).close()
-            fail("the forward on $port is still listening")
-        } catch (expected: ConnectException) {
-        }
-    }
 
     private companion object {
         const val TIMEOUT = 20_000L
